@@ -75,7 +75,7 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
   flex:0 0 100vw;height:100dvh;container-type:size;border-radius:calc(min(100vw,100dvh)*.08);position:relative;overflow:hidden;
   isolation:isolate;transition:scale var(--sd) var(--spring),border-radius .3s,opacity .3s}
 /* Wallpaper driftet: Bild 106 % groß als eigene Ebene (.face::before), Versatz 0…−6 cqmin per CSS-Animation auf translate/transform = läuft auf dem Compositor, kein Main-Thread, kein Ruckeln (zwei Phasen, 53 s/71 s; --dx/--dy synchronisieren alle Faces über die Uhr). Kachel-Glas steht auf Mitte. Leistungsmodus: .perf stoppt Animationen */
-.face::before{content:"";position:absolute;left:0;top:0;width:106cqmax;height:106cqmax;z-index:-1;pointer-events:none;background:var(--wp) 0 0/100% 100%;will-change:translate,transform;animation:wpx 53s ease-in-out var(--dx,0s) infinite alternate,wpy 71s ease-in-out var(--dy,0s) infinite alternate}
+.face::before{content:"";position:absolute;left:0;top:0;width:106cqw;height:106cqh;z-index:-1;pointer-events:none;background:var(--wp) center/cover;will-change:translate,transform;animation:wpx 53s ease-in-out var(--dx,0s) infinite alternate,wpy 71s ease-in-out var(--dy,0s) infinite alternate}
 @keyframes wpx{from{translate:0 0}to{translate:-5.66% 0}}@keyframes wpy{from{transform:translateY(0)}to{transform:translateY(-5.66%)}}
 @media (prefers-reduced-motion:reduce){.face::before{animation:none}}
 .face.mono{--tint:#ebebf599}
@@ -89,7 +89,7 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
 .tile{position:relative;isolation:isolate;border-radius:4.3cqmin;
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5.3cqmin 1cqmin 4.9cqmin;text-align:center;
   background:var(--glass,linear-gradient(165deg,#ffffff3d,#ffffff29 50%,#ffffff1f)),
-    var(--wpb) calc(-1*(var(--pad) + var(--c)*(var(--tw) + var(--gap))) - var(--fm)*.03) calc(-1*(var(--pad) + var(--r)*(var(--th) + var(--gap))) - var(--fm)*.03)/calc(var(--fm)*1.06) calc(var(--fm)*1.06);
+    var(--wpb) calc((var(--fw) - var(--fm))*.53 - var(--fw)*.03 - var(--pad) - var(--c)*(var(--tw) + var(--gap))) calc((var(--fh) - var(--fm))*.53 - var(--fh)*.03 - var(--pad) - var(--r)*(var(--th) + var(--gap)))/calc(var(--fm)*1.06) calc(var(--fm)*1.06);
   /* Glasrand (Pixelprofil Website dashboard): 2 px helle Kante rundum (oben/unten kräftiger), 1 px dunkle Außenlinie */
   box-shadow:inset 0 .25cqmin .1cqmin #ffffff59,inset 0 -.25cqmin .1cqmin #ffffff40,inset 0 0 0 .25cqmin #ffffff47,0 0 0 .13cqmin #0000002e,0 .6cqmin 2cqmin #0003;
   transition:transform var(--sd) var(--spring),scale .25s,color .3s}
