@@ -3601,9 +3601,10 @@ if (LIVE) {
       // setupRetry greift bei eigenem createSocket nicht → ersten Versuch selbst wiederholen (HA bootet)
       for (let i = 1; !conn; i++) {
         try { conn = await ha.createConnection({ createSocket: KS.ha.createSocket }); }
-        catch (e) { if (e === ha.ERR_INVALID_AUTH) throw e; await new Promise(r => setTimeout(r, Math.min(i, 5) * 1000)); }
+        catch (e) { if (e === ha.ERR_INVALID_AUTH) { console.warn('KS teilt die HA-Verbindung nicht – eigene Anmeldung'); break; } await new Promise(r => setTimeout(r, Math.min(i, 5) * 1000)); }
       }
-    } else {
+    }
+    if (!conn && !PARENT) {   // ohne Wirt oder wenn KS die Verbindung nicht teilt: eigene Anmeldung (Token im localStorage)
       const auth = await ha.getAuth({
         hassUrl: HASS,
         saveTokens: t => { try { localStorage.hassTokens = JSON.stringify(t); } catch {} },
