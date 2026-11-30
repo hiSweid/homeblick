@@ -55,7 +55,10 @@ addEventListener('error', e => {
 @font-face{font-family:'Roboto Flex';font-style:normal;font-weight:400 500;font-stretch:25% 151%;font-display:swap;src:url(fonts/roboto-flex-digits.woff2) format('woff2');unicode-range:U+0020,U+002C-002E,U+0030-003A,U+00B0}   /* nur Ziffern (Uhren): 30 statt 370 KB */
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;touch-action:pan-x pan-y;overflow:hidden;background:#000;color:#fff;font:400 16px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-body{display:grid;place-items:center}
+body{display:grid;place-items:center;background:none}
+/* Responsive: Rand um quadratische Faces = unscharfes Wallpaper des aktuellen Faces statt Schwarz */
+body::before{content:'';position:fixed;inset:-10%;z-index:-1;background:var(--bleed,none) center/cover;background-color:var(--bleedc,#000);filter:blur(5vmax) brightness(.7) saturate(1.2)}
+html{--gc:3;--gr:3}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;outline:0}
 button{cursor:pointer}
 input{user-select:text;-webkit-user-select:text}
@@ -64,12 +67,12 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
 [hidden]{display:none!important}
 
 /* Quadratischer Screen, alle Maße in cqw (1cqw = 1 % Breite) — Werte aus SPEC.md */
-#screen{position:relative;width:min(100vw,100dvh);aspect-ratio:1;container-type:size;overflow:clip;border-radius:calc(min(100vw,100dvh)*.08);background:#000}   /* clip: Fokus auf Verdecktes scrollt nicht */
+#screen{position:relative;width:min(100vw,100dvh);aspect-ratio:1;container-type:size;overflow:clip;overflow-clip-margin:100vmax;border-radius:calc(min(100vw,100dvh)*.08);background:#000}   /* clip: Fokus auf Verdecktes scrollt nicht */
 /* Face-Pager (STEUERUNG.md P1-1): Karten mit Spalt, Wischen/Auslauf in JS (Pager-Block unten), scrollLeft bleibt die API; Schritt = Breite + Spalt */
-#faces{position:absolute;inset:0;display:flex;gap:2.5cqw;overflow:hidden;touch-action:pan-y;transition:transform var(--sd) var(--spring)}
+#faces{position:absolute;left:50%;top:50%;width:100vw;height:100dvh;translate:-50% -50%;align-items:center;display:flex;gap:2.5%;overflow:hidden;touch-action:pan-y;transition:transform var(--sd) var(--spring)}
 #faces::-webkit-scrollbar{display:none}
 .face{--ink:#1c1c1e;--ink2:#1c1c1e99;--pad:1.9cqw;--gap:2.2cqw;--t:calc((100cqw - 2*var(--pad) - 2*var(--gap))/3);--tint:hsl(var(--h,0) 100% 72%);
-  flex:0 0 100cqw;height:100cqw;border-radius:8cqw;position:relative;overflow:hidden;
+  flex:0 0 100cqw;height:100cqw;margin-inline:calc((100vw - 100cqw)/2);border-radius:8cqw;position:relative;overflow:hidden;
   isolation:isolate;transition:scale var(--sd) var(--spring),border-radius .3s,opacity .3s}
 /* Wallpaper driftet: Bild 106 % groß als eigene Ebene (.face::before), Versatz 0…−6 cqw per CSS-Animation auf translate/transform = läuft auf dem Compositor, kein Main-Thread, kein Ruckeln (zwei Phasen, 53 s/71 s; --dx/--dy synchronisieren alle Faces über die Uhr). Kachel-Glas steht auf Mitte. Leistungsmodus: .perf stoppt Animationen */
 .face::before{content:"";position:absolute;left:0;top:0;width:106cqw;height:106cqw;z-index:-1;pointer-events:none;background:var(--wp) 0 0/100% 100%;will-change:translate,transform;animation:wpx 53s ease-in-out var(--dx,0s) infinite alternate,wpy 71s ease-in-out var(--dy,0s) infinite alternate}
@@ -79,12 +82,15 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
 .face.light{--tint:#3c3c4399;color:#1c1c1e}
 
 /* ---------- Smart-Home-Raster ---------- */
-.f-grid{display:grid;grid-template:repeat(3,var(--t))/repeat(3,var(--t));gap:var(--gap);padding:var(--pad)}
+/* Responsive: Raster füllt das ganze Display, Spalten/Zeilen per JS (gridDims), Kachelmaß bleibt ≈ ein Drittel der kürzeren Kante */
+.f-grid{--fw:100vw;--fh:100dvh;--fm:max(var(--fw),var(--fh));--tw:calc((var(--fw) - 2*var(--pad) - (var(--gc) - 1)*var(--gap))/var(--gc));--th:calc((var(--fh) - 2*var(--pad) - (var(--gr) - 1)*var(--gap))/var(--gr));
+  flex-basis:100vw;height:100dvh;margin-inline:0;border-radius:calc(min(100vw,100dvh)*.08);display:grid;grid-template:repeat(var(--gr),1fr)/repeat(var(--gc),1fr);gap:var(--gap);padding:var(--pad)}
+.f-grid::before{width:calc(var(--fm)*1.06);height:calc(var(--fm)*1.06)}
 /* Glas = vorgerenderte Blur-Wallpaper an der Kachelposition, kein Live-backdrop-filter */
 .tile{position:relative;isolation:isolate;border-radius:4.3cqw;
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5.3cqw 1cqw 4.9cqw;text-align:center;
   background:var(--glass,linear-gradient(165deg,#ffffff3d,#ffffff29 50%,#ffffff1f)),
-    var(--wpb) calc(-1*(var(--pad) + var(--c)*(var(--t) + var(--gap))) - 3cqw) calc(-1*(var(--pad) + var(--r)*(var(--t) + var(--gap))) - 3cqw)/106cqw 106cqw;
+    var(--wpb) calc(-1*(var(--pad) + var(--c)*(var(--tw) + var(--gap))) - var(--fm)*.03) calc(-1*(var(--pad) + var(--r)*(var(--th) + var(--gap))) - var(--fm)*.03)/calc(var(--fm)*1.06) calc(var(--fm)*1.06);
   /* Glasrand (Pixelprofil Website dashboard): 2 px helle Kante rundum (oben/unten kräftiger), 1 px dunkle Außenlinie */
   box-shadow:inset 0 .25cqw .1cqw #ffffff59,inset 0 -.25cqw .1cqw #ffffff40,inset 0 0 0 .25cqw #ffffff47,0 0 0 .13cqw #0000002e,0 .6cqw 2cqw #0003;
   transition:transform var(--sd) var(--spring),scale .25s,color .3s}
@@ -224,7 +230,7 @@ svg.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:
 #climate .num,.thermo .num{font-variant-numeric:tabular-nums}
 .num i{display:inline-block;font-style:normal}
 
-.greet{grid-area:1/1/2/4;display:flex;justify-content:space-between;align-items:flex-start;padding:5cqw 3cqw;font-size:5cqw;font-weight:600;text-transform:uppercase;line-height:1.25}
+.greet{grid-area:1/1/2/-1;display:flex;justify-content:space-between;align-items:flex-start;padding:5cqw 3cqw;font-size:5cqw;font-weight:600;text-transform:uppercase;line-height:1.25}
 .greet>div>div:first-child{opacity:.7;font-weight:500}
 .greet .gw{font-size:8cqw;font-weight:500}
 .greet{position:relative;gap:3cqw}.greet .gw{margin-left:auto;flex:none}
@@ -806,7 +812,7 @@ input[type=range]::-moz-range-thumb{width:1px;height:7cqw;border:0;background:tr
 /* Auslöser: Kamera oben Mitte antippen oder herunterziehen */
 #pull{position:absolute;left:30cqw;right:30cqw;top:0;height:3cqw;z-index:19;touch-action:none}
 /* Kopfzeile: alles Kleine oben mittig in einer Spalte (z 18 wie bisher die Timer-Pille): Reihe der Pillen, darunter die Offline-Pille; Kinder fangen Tipps, der Rest nicht */
-#hud{position:absolute;left:0;right:0;top:2.1cqw;z-index:18;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+#hud{position:absolute;left:0;right:0;top:calc(2.1cqw - (100dvh - 100cqw)/2);z-index:18;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #hud>*,#prow>*{pointer-events:auto}
 #prow{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:.9cqw 1.2cqw;max-width:62cqw;overflow-x:auto;scrollbar-width:none}#prow::-webkit-scrollbar{display:none}   /* 62 cqw: die Titelzeilen der Ansichten (links Name, rechts Uhrzeit) bleiben frei; reicht es nicht, bleibt die Reihe einzeilig und scrollt, statt Pillen zu quetschen oder in die Ausgabe-Pille umzubrechen */
 #tps,#lps{display:contents}
@@ -1100,7 +1106,7 @@ import { energyFace, energyList, energyTile, energy, energyDemo, energyInit, ene
 import { kioskInit, KIOSK_DEF, luxLevel, inWindow, mins } from './kiosk.js';
 import { netwatchInit } from './netwatch.js';
 import { shot } from './shot.js';
-import { ENERGY_TILES, ICON, cleanConf, enSizes, hasTiles, moveTo, normFaces, pack, rows } from './faces.js';
+import { ENERGY_TILES, ICON, cleanConf, enSizes, hasTiles, moveTo as moveTo3, normFaces, pack as pack3, rows as rows3 } from './faces.js';
 import { wakeInit } from './wake.js';
 import { WF, wfHTML, wfAnimate, wfTick, wfEnergy, wfEvent, WF_CSS } from './watchfaces.js';
 document.head.insertAdjacentHTML('beforeend', `<style>${WF_CSS}</style>`);
@@ -1458,7 +1464,20 @@ if ((CONF.dyn || 0) < 2) {
 normSave();
 
 
-console.assert(JSON.stringify(pack([{ w: 2, h: 2 }, {}, {}, {}, {}, {}], 3)) === '[[0,0],[0,2],[1,2],[2,0],[2,1],[2,2]]' && pack([{ w: 2, h: 2 }, { w: 2, h: 2 }], 3)[1] === null, 'pack');
+console.assert(JSON.stringify(pack3([{ w: 2, h: 2 }, {}, {}, {}, {}, {}], 3)) === '[[0,0],[0,2],[1,2],[2,0],[2,1],[2,2]]' && pack3([{ w: 2, h: 2 }, { w: 2, h: 2 }], 3)[1] === null, 'pack');
+// Responsive Raster: Spalten/Zeilen wachsen mit dem Display (Kachelmaß ≈ 0,33 × kürzere Kante); ESP-Export (share.js) bleibt 3×3
+let GC = 3, GR = 3;
+const gridDims = () => { const w = innerWidth, h = innerHeight, p = Math.min(w, h) * .33; return [Math.max(3, Math.floor(w / p + .15)), Math.max(3, Math.floor(h / p + .15))]; };
+const pack = (t, n) => pack3(t, n, GC), rows = f => rows3(f, GR), moveTo = (t, j, c, n) => moveTo3(t, j, c, n, GC);
+function setDims() {
+  const [c, r] = gridDims(); if (c === GC && r === GR) return;
+  GC = c; GR = r; root.style.setProperty('--gc', c); root.style.setProperty('--gr', r);
+  [...faces.children].forEach((el, i) => CONF.faces[i]?.type === 'grid' && place(el, CONF.faces[i]));
+}
+addEventListener('resize', () => setDims());
+// Rand ums Quadrat: Wallpaper des aktuellen Faces
+const bleed = () => { const f = faces.children[curIdx()]; if (!f) return; document.body.style.setProperty('--bleed', f.style.getPropertyValue('--wp') || 'none'); document.body.style.setProperty('--bleedc', f.style.backgroundColor || '#000'); };
+faces.addEventListener('scroll', () => { clearTimeout(bleed.t); bleed.t = setTimeout(bleed, 80); }, { passive: true });
 const placed = f => pack(f.tiles, rows(f)).filter(Boolean).length;
 function place(el, f) {
   const off = f.greet ? 1 : 0, spots = pack(f.tiles, rows(f));
@@ -2940,10 +2959,10 @@ function refresh() { npKey = ''; tick(); render(); times(); fillLyrics(); }
 const drop = el => el.getAnimations({ subtree: true }).forEach(a => a.onfinish || a.cancel());
 const applyTheme = () => { const r = document.documentElement, th = TH(CONF.theme); r.dataset.theme = CONF.theme || 'liquid'; r.dataset.mode = th?.mode || CONF.mode || 'dark'; applyThemeVars(r, th); };
 function renderAll(idx = 0) {
-  applyTheme();
+  setDims(); applyTheme();
   drop(faces); faces.replaceChildren(...CONF.faces.map(f => buildFace(f)));
   faces.scrollLeft = idx * faces.clientWidth * 1.025;
-  refresh();
+  bleed(); refresh();
 }
 // Tag ↔ Nacht: betroffene Faces neu aufbauen, Überblendung per View Transition (Compositor); nicht im Vollbild → nächster tick/render holt es nach
 let night, sunSeen;

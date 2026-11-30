@@ -46,15 +46,15 @@ export function normFaces(conf, defs = []) {
   return JSON.stringify([conf.faces, conf.off]) !== before;
 }
 
-// 3er-Raster packen: jede Kachel an die erste freie Stelle von oben links (wie iOS-Widgets); null = passt nicht mehr
-export const rows = f => f.greet ? 2 : 3;
-export function pack(tiles, n) {
+// Raster packen (Standard 3 Spalten, Display passt Spalten/Zeilen an): jede Kachel an die erste freie Stelle von oben links (wie iOS-Widgets); null = passt nicht mehr
+export const rows = (f, R = 3) => f.greet ? R - 1 : R;
+export function pack(tiles, n, cols = 3) {
   const used = new Set();
   return tiles.map(t => {
     const w = t.w || 1, h = t.h || 1;
-    for (let r = 0; r + h <= n; r++) for (let c = 0; c + w <= 3; c++) {
+    for (let r = 0; r + h <= n; r++) for (let c = 0; c + w <= cols; c++) {
       const cells = [];
-      for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) cells.push(y * 3 + x);
+      for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) cells.push(y * cols + x);
       if (cells.every(k => !used.has(k))) { cells.forEach(k => used.add(k)); return [r, c]; }
     }
     return null;
@@ -62,11 +62,11 @@ export function pack(tiles, n) {
 }
 
 // Kachel j so einsortieren, dass sie auf Rasterzelle (r, c) landet; sonst die nächstliegende mögliche Stelle
-export function moveTo(tiles, j, [r, c], n) {
+export function moveTo(tiles, j, [r, c], n, cols = 3) {
   const t = tiles[j], rest = tiles.filter((_, k) => k !== j);
   let best = j, bd = Infinity;
   for (let k = 0; k <= rest.length; k++) {
-    const p = pack([...rest.slice(0, k), t, ...rest.slice(k)], n)[k];
+    const p = pack([...rest.slice(0, k), t, ...rest.slice(k)], n, cols)[k];
     if (!p) continue;
     const d = (p[0] - r) ** 2 + (p[1] - c) ** 2;
     if (d < bd || (d === bd && Math.abs(k - j) < Math.abs(best - j))) { bd = d; best = k; }
