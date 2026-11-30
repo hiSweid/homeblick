@@ -68,14 +68,14 @@ export function multiSheet(t) {
 }
 
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>
-#msheet{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0006;-webkit-backdrop-filter:blur(1.2cqw);backdrop-filter:blur(1.2cqw);animation:msin .25s ease-out}
+#msheet{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0006;-webkit-backdrop-filter:blur(1.2cqmin);backdrop-filter:blur(1.2cqmin);animation:msin .25s ease-out}
 #msheet.out{opacity:0;transition:opacity .2s}
-.msp{width:100%;max-height:70%;display:flex;flex-direction:column;border-radius:5cqw 5cqw 0 0;background:#1c1c1ee6;color:#fff;padding:3cqw 3cqw 5cqw;box-sizing:border-box;animation:msup .3s cubic-bezier(.3,.8,.3,1)}
-.msh{font-size:4.2cqw;font-weight:600;text-align:center;padding:1cqw 0 2.4cqw}
-.msl{overflow-y:auto;display:flex;flex-direction:column;gap:1cqw}
-.msl button{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:2.6cqw 3.4cqw;border-radius:3cqw;background:#ffffff1a;font-size:3.6cqw;text-align:left}
+.msp{width:100%;max-height:70%;display:flex;flex-direction:column;border-radius:5cqmin 5cqmin 0 0;background:#1c1c1ee6;color:#fff;padding:3cqmin 3cqmin 5cqmin;box-sizing:border-box;animation:msup .3s cubic-bezier(.3,.8,.3,1)}
+.msh{font-size:4.2cqmin;font-weight:600;text-align:center;padding:1cqmin 0 2.4cqmin}
+.msl{overflow-y:auto;display:flex;flex-direction:column;gap:1cqmin}
+.msl button{display:flex;align-items:center;justify-content:space-between;gap:2cqmin;padding:2.6cqmin 3.4cqmin;border-radius:3cqmin;background:#ffffff1a;font-size:3.6cqmin;text-align:left}
 .msl button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.msl button em{font-style:normal;font-size:3.2cqw;opacity:.6;flex:none}
+.msl button em{font-style:normal;font-size:3.2cqmin;opacity:.6;flex:none}
 .msl button.on{background:#fff;color:#1c1c1e}.msl button:disabled{opacity:.4}
 @keyframes msin{from{opacity:0}}@keyframes msup{from{translate:0 100%}}
 </style>`);

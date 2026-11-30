@@ -130,7 +130,7 @@ export function camInit(view, fns) {
       await talk(V._e, on);
       mic.classList.toggle('on', on); const vid = $('video', V); if (vid) vid.muted = !on;
       showStat(on ? tx('Sprechen …') : tx('Live'));
-    } catch (err) { const old = stat; showStat(err.message); mic.animate([{ translate: '0' }, { translate: '-1.2cqw' }, { translate: '1.2cqw' }, { translate: '0' }], { duration: 280 }); setTimeout(() => showStat(old), 3000); }
+    } catch (err) { const old = stat; showStat(err.message); mic.animate([{ translate: '0' }, { translate: '-1.2cqmin' }, { translate: '1.2cqmin' }, { translate: '0' }], { duration: 280 }); setTimeout(() => showStat(old), 3000); }
   });
 }
 
@@ -275,31 +275,31 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* ---------- Kamera-Vollbild (Maße aus Video t = 43,4 s, relativ zur Breite) ---------- */
 #cam{background:#000;touch-action:none}
 /* 16:9-Bild mittig, „füllen“ = scale(16/9); Schwenken per translateX → nur Compositor */
-#cam .feed{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;margin-top:-28.125cqw;transition:transform var(--sd) var(--spring)}
+#cam .feed{position:absolute;left:0;top:50%;width:100%;aspect-ratio:16/9;margin-top:-28.125cqmin;transition:transform var(--sd) var(--spring)}
 #cam .feed.drag{transition:none}
 .feed>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .feed img{-webkit-user-drag:none;user-select:none}   /* Maus-Ziehen startet sonst den nativen Bild-Drag und bricht den Wisch ab (pointercancel) */
 cam-rtc video{object-fit:cover}
-.ctop{position:absolute;top:6.7cqw;inset-inline:0;text-align:center;font-size:3.4cqw;line-height:4.55cqw;text-shadow:0 0 1.2cqw #0009;pointer-events:none;transition:opacity .4s}
+.ctop{position:absolute;top:6.7cqmin;inset-inline:0;text-align:center;font-size:3.4cqmin;line-height:4.55cqmin;text-shadow:0 0 1.2cqmin #0009;pointer-events:none;transition:opacity .4s}
 .ctop b{display:block;font-weight:600}
 .ctop span{color:#ffffffa6}
 /* Rund ⌀ 14,7 %, Mitten bei x 11,9 / 50 / 88,3 %, y 88,5 % */
-.rb{position:absolute;top:88.5cqw;width:14.7cqw;height:14.7cqw;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;color:#fff}
-.rb.end{left:11.9cqw;background:#ec0d0a;font-size:5.7cqw}
-.rb.mic{left:50cqw;background:#facf14;color:#000;font-size:8.2cqw}
-.rb.all{left:88.3cqw;font-size:7.2cqw}
+.rb{position:absolute;top:88.5cqmin;width:14.7cqmin;height:14.7cqmin;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;color:#fff}
+.rb.end{left:11.9cqmin;background:#ec0d0a;font-size:5.7cqmin}
+.rb.mic{left:50cqmin;background:#facf14;color:#000;font-size:8.2cqmin}
+.rb.all{left:88.3cqmin;font-size:7.2cqmin}
 /* ponytail: Live-backdrop-filter über dem Video (kleine Flächen); ruckelt das auf dem Tablet → nur #ffffff38 */
-:is(.rb.all,.cb){-webkit-backdrop-filter:blur(2.4cqw);backdrop-filter:blur(2.4cqw)}
+:is(.rb.all,.cb){-webkit-backdrop-filter:blur(2.4cqmin);backdrop-filter:blur(2.4cqmin)}
 .rb.all{background:#ffffff38}
 /* oben meist Himmel → dunkles Glas, sonst verschwindet das weiße Icon; Licht an = weiß mit gelber Birne wie die Kacheln */
-.cb{position:absolute;top:4cqw;width:10cqw;height:10cqw;border-radius:50%;display:grid;place-items:center;font-size:4.8cqw;background:#1c1c1e4d}
+.cb{position:absolute;top:4cqmin;width:10cqmin;height:10cqmin;border-radius:50%;display:grid;place-items:center;font-size:4.8cqmin;background:#1c1c1e4d}
 #cam:not(.bell) .mic{display:none}
 .rb{transition:scale var(--sd) var(--spring),opacity .4s}
 :is(.rb,.cb):active{scale:.88;transition:scale .12s ease-out}
 /* Blur-Steuerebene (QFRp7dbxciE 307,0–309,0 s ein / 317,45–318,75 s aus): ein = Overlays Opacity 150 ms, Bild blurt ≈ 400 ms (ab +80 ms), Pille gleichzeitig;
    aus = Bild zuerst scharf (≈ 80 ms), Overlays 150 ms zurück → gesamt ≈ 230 ms. Schleier ≈ 24 % Weiß (Navy 10,24,47 → ≈ 67,77,100), Blur σ ≈ 3 % W (Kantenweichheit ≈ 6 %) */
 #cam .feed{filter:blur(0);transition:transform var(--sd) var(--spring),filter .08s linear,scale .1s}
-#cam.ctl .feed{filter:blur(3cqw);transition:transform var(--sd) var(--spring),filter .32s linear .08s,scale .4s ease-out}
+#cam.ctl .feed{filter:blur(3cqmin);transition:transform var(--sd) var(--spring),filter .32s linear .08s,scale .4s ease-out}
 #cam.bell.ctl .feed{scale:1.1}   /* randloses Bild: Überstand, damit der Blur am Rand nicht ins Schwarze ausläuft */
 .veil{position:absolute;inset:0;background:#ffffff3d;opacity:0;pointer-events:none;transition:opacity .08s linear}
 #cam.ctl .veil{opacity:1;transition:opacity .32s linear .08s}
@@ -308,44 +308,44 @@ cam-rtc video{object-fit:cover}
 .rb.all{transition:scale var(--sd) var(--spring),opacity .4s,background-color .12s,color .12s}
 #cam.ctl .rb.all{background:#fff;color:#1c1c1e}   /* aktiv: weiß gefüllt, dunkles Symbol (QFRp 312,0 s) */
 /* Zubehör-Pille (QFRp 312,0 s): Glas, x 5–50 %, y 64–77 % (Höhe ≈ 13–14 % W), links dunkler Kreis ⌀ ≈ 9 % mit Symbol, Name Semibold + Zustand Regular weiß; hier das Licht der Kamera (Vorlage: Türschloss) */
-.acc{position:absolute;left:5cqw;top:64cqw;width:45cqw;height:13.5cqw;border-radius:7cqw;display:flex;align-items:center;gap:3.5cqw;padding:0 2.7cqw;text-align:left;
-  background:#ffffff38;-webkit-backdrop-filter:blur(2.4cqw);backdrop-filter:blur(2.4cqw);opacity:0;pointer-events:none;transition:opacity .15s linear,scale var(--sd) var(--spring)}
+.acc{position:absolute;left:5cqmin;top:64cqmin;width:45cqmin;height:13.5cqmin;border-radius:7cqmin;display:flex;align-items:center;gap:3.5cqmin;padding:0 2.7cqmin;text-align:left;
+  background:#ffffff38;-webkit-backdrop-filter:blur(2.4cqmin);backdrop-filter:blur(2.4cqmin);opacity:0;pointer-events:none;transition:opacity .15s linear,scale var(--sd) var(--spring)}
 #cam.ctl .acc{opacity:1;pointer-events:auto;transition-delay:.0s}
 .acc:active{scale:.96;transition:scale .12s ease-out}
-.acc .ai{flex:none;width:9cqw;height:9cqw;border-radius:50%;background:#0000004d;display:grid;place-items:center;font-size:4.6cqw;color:#ffffffb3}
+.acc .ai{flex:none;width:9cqmin;height:9cqmin;border-radius:50%;background:#0000004d;display:grid;place-items:center;font-size:4.6cqmin;color:#ffffffb3}
 .acc[hidden]{display:none}
-.acc.lk{left:50cqw}
+.acc.lk{left:50cqmin}
 #cam.bell .acc.lk{opacity:1;pointer-events:auto}   /* Klingel-Ansicht: „Tür öffnen“ immer erreichbar, sonst nur in der Steuerebene */
 .acc.lk[data-arm]{background:#ff3b30cc}
 .acc.lk[data-arm] .at span{display:none}
-.acc.lk[data-arm] .at::after{content:"${tx('Nochmal tippen')}";font-size:3.2cqw}
+.acc.lk[data-arm] .at::after{content:"${tx('Nochmal tippen')}";font-size:3.2cqmin}
 #cam .rb.mic.on{background:#fff;color:#1c1c1e}
 .acc.on .ai{color:#ffd60a}
-.acc .at{display:flex;flex-direction:column;font-size:3.8cqw;line-height:1.3;min-width:0}
+.acc .at{display:flex;flex-direction:column;font-size:3.8cqmin;line-height:1.3;min-width:0}
 .acc .at b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Kamera-Detail (QFRp7dbxciE 318,7 s, Maße % Screen): Hintergrund Navy ≈ #0a182f, ✕ Glas Mitte 10/10 ⌀ 9, Lautsprecher Mitte 89/10 ⌀ 8, Titel y ≈ 10 + „Live“ y ≈ 14,
    16:9-Fenster 88 % breit, Radius ≈ 4 %, „● LIVE“-Pille links oben, Raster unten links Mitte 12/88 ⌀ 15, Mic unten rechts Mitte 88/88 ⌀ 15 gelb */
 #cam:not(.bell){background:#0a182f}
-#cam:not(.bell) .feed{left:6cqw;width:88cqw;margin-top:-24.75cqw;border-radius:4cqw;overflow:hidden;transform:none!important}
-#cam:not(.bell) .ctop{top:7.7cqw}
-#cam:not(.bell) .rb.end{left:10cqw;top:10cqw;width:9cqw;height:9cqw;background:#ffffff3d;font-size:4.2cqw;-webkit-backdrop-filter:blur(2.4cqw);backdrop-filter:blur(2.4cqw)}
-#cam:not(.bell) .rb.all{left:12cqw}
-#cam:not(.bell) .rb.mic{left:88cqw;display:grid}
-.cb.spk{display:none;left:89cqw;right:auto;top:10cqw;translate:-50% -50%;width:8cqw;height:8cqw;background:#ffffff3d;font-size:4.2cqw}
+#cam:not(.bell) .feed{left:6cqmin;width:88cqmin;margin-top:-24.75cqmin;border-radius:4cqmin;overflow:hidden;transform:none!important}
+#cam:not(.bell) .ctop{top:7.7cqmin}
+#cam:not(.bell) .rb.end{left:10cqmin;top:10cqmin;width:9cqmin;height:9cqmin;background:#ffffff3d;font-size:4.2cqmin;-webkit-backdrop-filter:blur(2.4cqmin);backdrop-filter:blur(2.4cqmin)}
+#cam:not(.bell) .rb.all{left:12cqmin}
+#cam:not(.bell) .rb.mic{left:88cqmin;display:grid}
+.cb.spk{display:none;left:89cqmin;right:auto;top:10cqmin;translate:-50% -50%;width:8cqmin;height:8cqmin;background:#ffffff3d;font-size:4.2cqmin}
 #cam:not(.bell) .cb.spk{display:grid}
-.live-pill{display:none;position:absolute;left:8.2cqw;top:26.5cqw;height:5.5cqw;padding:0 1.8cqw;border-radius:3cqw;align-items:center;gap:.9cqw;font-style:normal;font-weight:700;font-size:2.9cqw;letter-spacing:.02em;background:#78808c99;-webkit-backdrop-filter:blur(2.4cqw);backdrop-filter:blur(2.4cqw);pointer-events:none}
-.live-pill>i{width:1.4cqw;height:1.4cqw;border-radius:50%;background:#ff3b30}
+.live-pill{display:none;position:absolute;left:8.2cqmin;top:26.5cqmin;height:5.5cqmin;padding:0 1.8cqmin;border-radius:3cqmin;align-items:center;gap:.9cqmin;font-style:normal;font-weight:700;font-size:2.9cqmin;letter-spacing:.02em;background:#78808c99;-webkit-backdrop-filter:blur(2.4cqmin);backdrop-filter:blur(2.4cqmin);pointer-events:none}
+.live-pill>i{width:1.4cqmin;height:1.4cqmin;border-radius:50%;background:#ff3b30}
 #cam:not(.bell) .live-pill{display:flex}
-.notch{position:absolute;left:44cqw;top:-7cqw;width:12cqw;height:12cqw;border-radius:50%;opacity:0;pointer-events:none}
+.notch{position:absolute;left:44cqmin;top:-7cqmin;width:12cqmin;height:12cqmin;border-radius:50%;opacity:0;pointer-events:none}
 
 /* ---------- Kamera-Face: randloses 2×2 (Vorlage y-MODo3Hye4 04200 s, _TbqCPIIe8g 94,9 s; Trennlinie ≈ 0,4 % W) ---------- */
-.f-cams{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:.4cqw;background:#000}
+.f-cams{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:.4cqmin;background:#000}
 .cc{position:relative;overflow:hidden;background:#000;transition:scale var(--sd) var(--spring)}
 .cc:active{scale:.97;transition:scale .12s ease-out}
 .cc .feed{position:absolute;inset:0}
 .ctile{grid-area:1/1/3/3;display:grid;place-items:center;text-align:center;color:#fff9}
-.ctile b{display:block;font-size:4.4cqw;font-weight:600}
-.ctile span{font-size:3.4cqw}
+.ctile b{display:block;font-size:4.4cqmin;font-weight:600}
+.ctile span{font-size:3.4cqmin}
 /* Livebild-Kachel im Home-Face (Website dashboard/smart_home_hw): Bild randlos in der Kachel, kein Glasrand, kein Icon/Text; ohne Bild bleiben beide sichtbar */
 .tile:has(>.feed)>:not(.feed){transition:opacity .3s}   /* nur Kamera-Kacheln, sonst überschreibt es fremde Kachel-Transitions (Energie-Füllstand) */
 .tile.live{box-shadow:none;background:#000}

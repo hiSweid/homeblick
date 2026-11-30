@@ -87,10 +87,10 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
 .f-photos{background:#000;color:#fff;overflow:hidden}
 .f-photos .pls,.f-photos .pl,.f-photos .pl>*{position:absolute;inset:0}
 .f-photos .pl{opacity:0;transition:opacity 1.4s ease-in-out}.f-photos .pl.on{opacity:1}
-.f-photos .pb{background:center/cover no-repeat;filter:blur(4cqw) brightness(.65);transform:scale(1.15)}
+.f-photos .pb{background:center/cover no-repeat;filter:blur(4cqmin) brightness(.65);transform:scale(1.15)}
 .f-photos .pi{background:center/contain no-repeat}
 .perf .f-photos .pb{filter:none;opacity:.35}
-.f-photos .pe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12cqw;text-align:center;font-size:3.8cqw;opacity:.7}
+.f-photos .pe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 12cqmin;text-align:center;font-size:3.8cqmin;opacity:.7}
 .f-photos .pe[hidden]{display:none}
 </style>`);
 

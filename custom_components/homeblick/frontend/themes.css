@@ -8,10 +8,10 @@ html[data-th] .face.light{--paper:var(--th-paper,#fff);background-color:var(--th
 html[data-th] :is(.f-grid,.f-people,.f-todo,.f-check,.f-energy):not(.f-music){color:var(--th-ink)}
 
 /* ---------- Kacheln ---------- */
-html[data-th] .tile{color:var(--th-ink);box-shadow:var(--th-rim),var(--th-sh,0 .6cqw 2cqw #0003)}
+html[data-th] .tile{color:var(--th-ink);box-shadow:var(--th-rim),var(--th-sh,0 .6cqmin 2cqmin #0003)}
 html[data-th] .tile .sub{color:var(--th-sub)}
 html[data-th] .tile::before{display:block;background:var(--th-on)}
-html[data-th] .tile.on{color:var(--th-onink);box-shadow:var(--th-onrim,var(--th-rim)),var(--th-onsh,var(--th-sh,0 .6cqw 2cqw #0003))}
+html[data-th] .tile.on{color:var(--th-onink);box-shadow:var(--th-onrim,var(--th-rim)),var(--th-onsh,var(--th-sh,0 .6cqmin 2cqmin #0003))}
 html[data-th] .tile.on .sub{color:var(--th-onsub)}
 html[data-th] .tile.on .ico{color:var(--accent,var(--th-acc))}
 html[data-th] .tile[data-sv=circle].on .ico{background:var(--accent,var(--th-accent));color:var(--th-accink)}   /* Scheibe und Symbol sonst beide Akzentfarbe (onink = acc) */
@@ -21,7 +21,7 @@ html[data-th] :is(.f-grid,.f-people,.f-todo,.f-check,.f-energy){--ink:var(--th-o
 html[data-th] .tile:is([data-sv=fill],[data-sv=blind]){--fi:#1c1c1e}   /* feste weiße Füllung: nur Text/Symbol auf der Füllung (.fl2) wird dunkel, der Rest bleibt th-onink */
 
 /* ---------- Pillen oben (Live-Pillen, Timer) ---------- */
-html[data-th] .lp,html[data-th] #prow .tpill{background:var(--th-pill);color:var(--th-pillink);-webkit-backdrop-filter:blur(2cqw);backdrop-filter:blur(2cqw)}
+html[data-th] .lp,html[data-th] #prow .tpill{background:var(--th-pill);color:var(--th-pillink);-webkit-backdrop-filter:blur(2cqmin);backdrop-filter:blur(2cqmin)}
 html[data-th] .rg::before{background:var(--th-pill)}
 html[data-th] .tpill em{color:var(--th-sub)}
 

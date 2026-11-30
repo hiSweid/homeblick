@@ -86,7 +86,7 @@ export function pillsInit(screen, o) {
     let list = rules.map((r, i) => eval1(r, i, now)).filter(Boolean);
     list = [...list.filter(x => !x.fin), ...list.filter(x => x.fin)].slice(0, MAX);   // Laufendes vor „fertig“
     const keep = new Set(list.map(x => x.key));
-    for (const [k, el] of els) if (!keep.has(k)) { els.delete(k); el.getAnimations().forEach(a => a.cancel()); calm() ? el.remove() : (el.animate([{ opacity: 1, scale: '1', translate: '0 0', filter: 'blur(0)' }, { opacity: 0, scale: '.55', translate: '0 -1.4cqw', filter: 'blur(.8cqw)' }], { duration: 260, easing: 'cubic-bezier(.5,0,.8,.4)' }).onfinish = () => el.remove()); }
+    for (const [k, el] of els) if (!keep.has(k)) { els.delete(k); el.getAnimations().forEach(a => a.cancel()); calm() ? el.remove() : (el.animate([{ opacity: 1, scale: '1', translate: '0 0', filter: 'blur(0)' }, { opacity: 0, scale: '.55', translate: '0 -1.4cqmin', filter: 'blur(.8cqmin)' }], { duration: 260, easing: 'cubic-bezier(.5,0,.8,.4)' }).onfinish = () => el.remove()); }
     list.forEach((x, i) => {
       let el = els.get(x.key);
       if (!el) {
@@ -94,8 +94,8 @@ export function pillsInit(screen, o) {
         el.addEventListener('click', e => { e.stopPropagation(); const m = mem.get(el.dataset.k); if (el.classList.contains('fin') && m) { m.done = 0; tick(); } else o.go?.(el._r); });   // „fertig“ wegtippen, sonst zur Kachel
         el.dataset.k = x.key; els.set(x.key, el); host.append(el);
         if (!calm()) {
-          el.animate([{ opacity: 0, scale: '.45', translate: '0 -2.2cqw', filter: 'blur(.9cqw)' }, { opacity: 1, scale: '1', translate: '0 0', filter: 'blur(0)' }], spring());
-          for (const c of el.children) c.animate([{ opacity: 0, translate: '-.8cqw 0' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: 140, easing: 'ease-out', fill: 'backwards' });
+          el.animate([{ opacity: 0, scale: '.45', translate: '0 -2.2cqmin', filter: 'blur(.9cqmin)' }, { opacity: 1, scale: '1', translate: '0 0', filter: 'blur(0)' }], spring());
+          for (const c of el.children) c.animate([{ opacity: 0, translate: '-.8cqmin 0' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: 140, easing: 'ease-out', fill: 'backwards' });
         }
       }
       if (host.children[i] !== el) host.insertBefore(el, host.children[i] || null);
@@ -111,14 +111,14 @@ export function pillsInit(screen, o) {
       if (di.textContent !== d) {   // Wert rollt: alter gleitet hoch hinaus, neuer von unten herein (nicht beim ersten Setzen)
         const had = di.textContent !== '' && !di.hidden;
         di.textContent = d; di.hidden = !d;
-        if (had && d && !calm()) di.animate([{ opacity: 0, translate: '0 .9cqw', filter: 'blur(.3cqw)' }, { opacity: 1, translate: '0 0', filter: 'blur(0)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        if (had && d && !calm()) di.animate([{ opacity: 0, translate: '0 .9cqmin', filter: 'blur(.3cqmin)' }, { opacity: 1, translate: '0 0', filter: 'blur(0)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
       }
       if (x.pulse) {   // fertig: Pille hüpft, ein grüner Ring läuft nach außen
         x.pulse = false;
         if (!calm()) {
           el.animate([{ scale: '1' }, { scale: '1.22' }, { scale: '.97' }, { scale: '1' }], { duration: 760, easing: 'cubic-bezier(.3,1.4,.5,1)' });
-          const B = '0 .4cqw 1.6cqw #0008';
-          el.animate([{ boxShadow: `${B}, 0 0 0 0 #30d158aa` }, { boxShadow: `${B}, 0 0 0 3.2cqw #30d15800` }], { duration: 900, easing: 'ease-out' });
+          const B = '0 .4cqmin 1.6cqmin #0008';
+          el.animate([{ boxShadow: `${B}, 0 0 0 0 #30d158aa` }, { boxShadow: `${B}, 0 0 0 3.2cqmin #30d15800` }], { duration: 900, easing: 'ease-out' });
         }
       }
     });
@@ -131,20 +131,20 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
 .lp,.tpill{--c:#ff9230}
 @property --rv{syntax:'<number>';inherits:true;initial-value:0}   /* nicht --v: so heißt die Prozent-Füllung der Lautstärkeregler (index.html), registriert als Zahl wäre sie ungültig */
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.lp,#prow .tpill{position:relative;flex:none;display:flex;align-items:center;gap:1.17cqw;height:4.94cqw;padding:0 2.34cqw 0 0.59cqw;border-radius:2.6cqw;background:#161618;color:#fff;font-size:2.86cqw;font-weight:600;line-height:1;
-  font-variant-numeric:tabular-nums;box-shadow:0 0.52cqw 2.08cqw #0008;transition:scale .25s}
-.lp::before{content:"";position:absolute;inset:-3.9cqw -0.65cqw}
+.lp,#prow .tpill{position:relative;flex:none;display:flex;align-items:center;gap:1.17cqmin;height:4.94cqmin;padding:0 2.34cqmin 0 0.59cqmin;border-radius:2.6cqmin;background:#161618;color:#fff;font-size:2.86cqmin;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;box-shadow:0 0.52cqmin 2.08cqmin #0008;transition:scale .25s}
+.lp::before{content:"";position:absolute;inset:-3.9cqmin -0.65cqmin}
 .lp:active{scale:.94;transition:scale .12s ease-out}
 /* Ring statt Icon-Fläche: der Fortschritt füllt sich weich nach (--rv animiert), unbekannter Fortschritt = kreisender Bogen, fertig = voller grüner Ring */
-.rg{position:relative;flex:none;width:3.77cqw;height:3.77cqw;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--rv) * 1%),#ffffff22 0);transition:--rv .9s cubic-bezier(.3,.7,.2,1)}
-.rg::before{content:"";position:absolute;inset:0.39cqw;border-radius:50%;background:#161618}
+.rg{position:relative;flex:none;width:3.77cqmin;height:3.77cqmin;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--rv) * 1%),#ffffff22 0);transition:--rv .9s cubic-bezier(.3,.7,.2,1)}
+.rg::before{content:"";position:absolute;inset:0.39cqmin;border-radius:50%;background:#161618}
 .lp.ind .rg{background:conic-gradient(from var(--a),#0000 0 62%,var(--c));animation:lpr 1.5s linear infinite}
-.rg svg{position:relative;width:2.08cqw;height:2.08cqw;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.lp b{max-width:31.2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg svg{position:relative;width:2.08cqmin;height:2.08cqmin;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lp b{max-width:31.2cqmin;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lp i{flex:none;font-style:normal;font-weight:600;color:var(--c)}
 .lp.fin i{font-weight:500}
 #prow .tpill b{color:var(--c)}#prow .tpill em{color:#fff}
-#prow .tpill .gl{width:2.08cqw;height:2.08cqw;stroke:var(--c);stroke-width:2.4}
+#prow .tpill .gl{width:2.08cqmin;height:2.08cqmin;stroke:var(--c);stroke-width:2.4}
 #prow .tpill.pa .rg{opacity:.6}
 @keyframes lpr{to{--a:360deg}}
 </style>`);

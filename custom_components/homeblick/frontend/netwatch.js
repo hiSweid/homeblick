@@ -36,7 +36,7 @@ export function netwatchInit(screen, conn, { down: onDown, canReload = true, nig
     if (on === shown) return;
     shown = on; screen.classList.toggle('offline', on);
     el.getAnimations().forEach(a => a.cancel());
-    if (on) { el.hidden = false; el.animate([{ opacity: 0, scale: '.6', translate: '0 -1.5cqw' }, { opacity: 1, scale: '1', translate: '0 0' }], spring()); }
+    if (on) { el.hidden = false; el.animate([{ opacity: 0, scale: '.6', translate: '0 -1.5cqmin' }, { opacity: 1, scale: '1', translate: '0 0' }], spring()); }
     else el.animate([{ opacity: 1, scale: '1' }, { opacity: 0, scale: '.8' }], { duration: 220, easing: 'ease-in' }).onfinish = () => { if (!shown) el.hidden = true; };
   };
   const set = d => {
@@ -71,9 +71,9 @@ export function netwatchInit(screen, conn, { down: onDown, canReload = true, nig
 }
 
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>
-#net{display:flex;align-items:center;gap:1.1cqw;height:5cqw;padding:0 2.3cqw 0 1.6cqw;border-radius:2.5cqw;background:#1c1c1eeb;color:#fff;font-size:2.4cqw;font-weight:600;line-height:1;white-space:nowrap;
-  box-shadow:0 .4cqw 1.6cqw #0007,inset 0 0 0 .12cqw #ffffff2e;pointer-events:none}
-#net svg{width:3.3cqw;height:3.3cqw;color:#ff9f0a;animation:netp 2.4s ease-in-out infinite}
+#net{display:flex;align-items:center;gap:1.1cqmin;height:5cqmin;padding:0 2.3cqmin 0 1.6cqmin;border-radius:2.5cqmin;background:#1c1c1eeb;color:#fff;font-size:2.4cqmin;font-weight:600;line-height:1;white-space:nowrap;
+  box-shadow:0 .4cqmin 1.6cqmin #0007,inset 0 0 0 .12cqmin #ffffff2e;pointer-events:none}
+#net svg{width:3.3cqmin;height:3.3cqmin;color:#ff9f0a;animation:netp 2.4s ease-in-out infinite}
 #net small{font-size:inherit;font-weight:500;color:#ffffff99}
 @keyframes netp{50%{opacity:.4}}
 @keyframes netdim{from{opacity:1}}

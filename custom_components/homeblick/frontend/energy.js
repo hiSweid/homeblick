@@ -2,7 +2,7 @@ import { EN_NAMES } from './faces.js';
 import { tx, LOC } from './i18n.js';
 import { bins, smooth } from './curve.js';
 import { sources, ids as statIds, startOf, sums } from './energy-stats.js';
-// Energie-Face. Vorlage = Entwurf 1 des Users (statt Apple-Bildern; Bild scratchpad en/Entwurf1.png, Mockup en/m5.html Abschnitt #d1, Maße dort in cqw bei 784 px).
+// Energie-Face. Vorlage = Entwurf 1 des Users (statt Apple-Bildern; Bild scratchpad en/Entwurf1.png, Mockup en/m5.html Abschnitt #d1, Maße dort in cqmin bei 784 px).
 // Raster/Glas/Press/Analoguhr = Home-Face (.f-grid/.tile/.dial aus index.html), Zahlen-Roll = roll() aus index.html, Federn = --spring/--sd.
 // Reihe 1: Solar jetzt 2×1 (kW + Tageskurve: Ist gelb gefüllt, Rest gestrichelte Solcast-Prognose) · autark (Ring)
 // Reihe 2: Verbrauch (Haus-kW, Netzbalken: Mitte = 0, rechts grün Einspeisung, links orange Bezug) · Akku · e-Golf (weiße An-Kacheln)
@@ -175,7 +175,7 @@ function paint(f) {
   for (const k of ['ln', 'ar', 'fc']) for (const p of f.querySelectorAll('.cw .' + k)) if (p.getAttribute('d') !== c[k]) p.setAttribute('d', c[k]);
 }
 // Einzeichnen per Wischblende (nur transform): Fenster nach links geschoben, Inhalt gegenläufig → verdeckt; weiche Kante liegt in Ruhe rechts neben der Kurve
-const VEIL = ['translateX(-29cqw)', 'translateX(29cqw)'];
+const VEIL = ['translateX(-29cqmin)', 'translateX(29cqmin)'];
 function veil(f, on) { for (const cw of f.querySelectorAll('.cw')) [cw, cw.firstElementChild].forEach((n, i) => n.style.transform = on ? VEIL[i] : ''); }
 function drawIn(f) {
   if (still()) return veil(f, false);
@@ -226,7 +226,7 @@ export function energy(ents, roll) {
   const aut = ok.home && ok.grid ? (all > 0 ? Math.round(100 * (1 - Math.min(1, (imp ? grid : 0) / all))) : 100) : null;   // Autarkie = 1 − Netzbezug / Verbrauch (Haus + Auto)
   rb('e_aut', aut == null ? '–' : String(aut));
   bd('e_autl', aut == null ? '' : tx('{v} % autark', { v: aut }));
-  // „Bezug“ statt „aus dem Netz“: passt auch bei ≥ 10 kW (Wallbox) in die 1×1-Kachel (3 cqw), sonst abgeschnitten
+  // „Bezug“ statt „aus dem Netz“: passt auch bei ≥ 10 kW (Wallbox) in die 1×1-Kachel (3 cqmin), sonst abgeschnitten
   bd('e_gl', !ok.grid ? '' : imp ? tx('↓ {v} kW Bezug', { v: kw(grid) }) : exp ? tx('↑ {v} kW ins Netz', { v: kw(grid) }) : tx('{v} kW Netz', { v: de(0) }));
   bd('e_batl', !ok.bat ? '' : bat < -50 ? tx('lädt · {v} kW', { v: kw(bat) }) : bat > 50 ? tx('entlädt · {v} kW', { v: kw(bat) }) : tx('bereit'));
   bd('e_carl', ok.car && car > 50 ? tx('lädt · {v} kW', { v: kw(car) }) : ok.range ? `${Math.round(range)} km` : '');
@@ -260,7 +260,7 @@ const SP = { now: tx('Jetzt'), day: tx('Heute'), week: tx('Woche'), month: tx('M
 let dk = null, sg = 'home', sp = 'now', hold = {}, drag = null;   // offenes Detail, Segment Verbrauch, lokale Werte bis HA nachzieht (Modus/Limit), Limit-Ziehen
 const $d = () => document.getElementById('edet');
 const hx = (v, s) => `${v}<small> ${esc(s)}</small>`;
-// Stundenbalken: mind. eine Balkenbreite hoch (2,8 von 13 cqw), sonst schneidet die Rundung der .hb ein Oval; „0,0“ (< 50 Wh) → kein Balken
+// Stundenbalken: mind. eine Balkenbreite hoch (2,8 von 13 cqmin), sonst schneidet die Rundung der .hb ein Oval; „0,0“ (< 50 Wh) → kein Balken
 const hv = (w, max, c) => w >= 50 ? `<i class="${c}" style="--v:${Math.max(w / max, .215).toFixed(3)}"></i>` : '';
 const chart = (g, svg) => `<div class="ech"><div class="cv"><div class="cvi"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><defs><linearGradient id="${g}" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></linearGradient></defs>${svg.replaceAll('#G', `url(#${g})`)}</svg></div></div><div class="ax"></div></div>`;
 const area = '<path class="ar" fill="#G"/><path class="ln"/>';
@@ -308,8 +308,8 @@ function wipe(view, delay = 0) {
   if (!cv || still()) return;
   const o = { duration: 1600, delay, easing: SPR(), fill: 'backwards' };
   cv.getAnimations().forEach(a => a.cancel()); cv.firstElementChild.getAnimations().forEach(a => a.cancel());
-  cv.animate([{ transform: 'translateX(-88cqw)' }, { transform: 'none' }], o);
-  cv.firstElementChild.animate([{ transform: 'translateX(88cqw)' }, { transform: 'none' }], o);
+  cv.animate([{ transform: 'translateX(-88cqmin)' }, { transform: 'none' }], o);
+  cv.firstElementChild.animate([{ transform: 'translateX(88cqmin)' }, { transform: 'none' }], o);
 }
 const $ = (s, r = document) => r.querySelector(s);
 // Dienste: live über callService (index.html), in der Demo nur der Simulationszustand
@@ -405,7 +405,7 @@ function detail(force) {
     for (const q of ['ln', 'ar', 'fc', 'bd']) setD($('.cvi .' + q, view), cv?.[q] || '');
     if (cv) axis(view, cv.t0, cv.t1, 3);
     const l = [...hourly(st('todayFc')), ...hourly(st('tomorrow'))].filter(([t, w]) => t + 36e5 > now && t < now + 864e5 && w >= 50).slice(0, 12);   // Schwelle wie hv()
-    const nd = l.findIndex(([t]) => t >= day0() + 864e5);   // erste Stunde von morgen mit Wochentag (Spalte 14 cqw fasst nur „Do 7 Uhr“)
+    const nd = l.findIndex(([t]) => t >= day0() + 864e5);   // erste Stunde von morgen mit Wochentag (Spalte 14 cqmin fasst nur „Do 7 Uhr“)
     setH($('[data-h]', view), l.map(([t, w], i) => col(t <= now ? tx('Jetzt') : (i === nd ? wds(new Date(t)) + ' ' : '') + hx(hr(t), tx('Uhr‖Zeit')), hx(t <= now && ok.pv ? kw(x.pv) : de(w / 1000), 'kW'), i)).join(''));   // „Jetzt“ = Live-Wert wie die große Zahl
   } else if (k === 'aut') {
     const live = sp === 'now', P = live ? null : SUM[sp]?.v;
@@ -550,88 +550,88 @@ export function energyDemo(now = Date.now()) {
     [E.day3]: [sum(fc3).toFixed(4), { ...day(fc3), dayname: new Date(d + 2.5 * 864e5).toLocaleDateString('en-US', { weekday: 'long' }) }], [E.day4]: [sum(fc4).toFixed(4), day(fc4)] };
 }
 
-// Maße/Farben aus m5.html #d1 (cqw bei 784 px)
+// Maße/Farben aus m5.html #d1 (cqmin bei 784 px)
 document.head.insertAdjacentHTML('beforeend', `<style>
 @property --g{syntax:'<number>';inherits:true;initial-value:0}
 .f-energy{--eink:hsl(calc(var(--h,30) - 4) 88% 19%);--eink2:hsl(calc(var(--h,30) - 4) 38% 44%);--trk:#ffffff38}   /* Orange-Face: #5a2a06 / #9a6a45 wie Entwurf */
 .f-energy.mono{--eink:#1c1c1e;--eink2:#1c1c1e99}
 .f-energy.light{--trk:#0000001a}
 .f-energy .et{display:block;padding:0;text-align:left;line-height:normal;white-space:nowrap;overflow:hidden}
-.f-energy .ez{position:absolute;left:0;top:0;box-sizing:border-box;width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));padding:4.6cqw 3.4cqw;transform:scale(var(--z,1));transform-origin:0 0}   /* Inhalt: 2 × 2 = Entwurfsmaß ×2 */
-.f-energy .et.pv .ez{padding:4.4cqw 5cqw}
+.f-energy .ez{position:absolute;left:0;top:0;box-sizing:border-box;width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));padding:4.6cqmin 3.4cqmin;transform:scale(var(--z,1));transform-origin:0 0}   /* Inhalt: 2 × 2 = Entwurfsmaß ×2 */
+.f-energy .et.pv .ez{padding:4.4cqmin 5cqmin}
 .f-energy .et .ttl{line-height:normal}
 .f-energy .et svg.i{vertical-align:-.12em}
 .f-energy .i.y{color:#ffd60a}.f-energy .i.gr{color:#28b04a}.f-energy .i.bl{color:#1d8fd8}
 .f-energy.light .i.y{color:#e0a800}
-.f-energy .enum{display:flex;align-items:baseline;font-size:8.6cqw;margin-top:1.4cqw;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.f-energy .enum{display:flex;align-items:baseline;font-size:8.6cqmin;margin-top:1.4cqmin;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 .f-energy .enum .num{font-weight:inherit;line-height:inherit;letter-spacing:inherit;justify-items:start}
-.f-energy .enum small{font-size:3.4cqw;white-space:pre}
-.f-energy .pv .enum{font-size:14cqw;line-height:1;margin-top:1.6cqw}
-.f-energy .pv .enum small{font-size:5cqw;font-weight:500}
+.f-energy .enum small{font-size:3.4cqmin;white-space:pre}
+.f-energy .pv .enum{font-size:14cqmin;line-height:1;margin-top:1.6cqmin}
+.f-energy .pv .enum small{font-size:5cqmin;font-weight:500}
 .f-energy .use .enum small{font-weight:500}   /* „ kW“ Medium, „%“ wie die Zahl */
-.f-energy .et .sub{font-size:2.8cqw;line-height:normal;color:inherit;transition:color .3s}
+.f-energy .et .sub{font-size:2.8cqmin;line-height:normal;color:inherit;transition:color .3s}
 .f-energy .dim{color:#ffffff9e}.f-energy.light .dim{color:#828284}
-/* Autarkie: Ring 24,2 cqw (r 44, Strich 6 von 100), Zahl 8 cqw */
+/* Autarkie: Ring 24,2 cqmin (r 44, Strich 6 von 100), Zahl 8 cqmin */
 .f-energy .aut .ez{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
-.f-energy .aut .enum{font-size:8cqw;line-height:1;margin:0}
-.f-energy .aut .sub{margin-top:.6cqw;font-size:3cqw}
-.f-energy .rg{position:absolute;left:3.4cqw;top:3.4cqw;width:24.2cqw;height:24.2cqw;fill:none;stroke-width:6}
+.f-energy .aut .enum{font-size:8cqmin;line-height:1;margin:0}
+.f-energy .aut .sub{margin-top:.6cqmin;font-size:3cqmin}
+.f-energy .rg{position:absolute;left:3.4cqmin;top:3.4cqmin;width:24.2cqmin;height:24.2cqmin;fill:none;stroke-width:6}
 .f-energy .rg circle{stroke:var(--trk)}
 .f-energy .rg .on{stroke:#30d158;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:calc((1 - var(--v,0)) * 100);transition:stroke-dashoffset calc(var(--sd) * 2.2) var(--spring)}
-/* Balken 1,3 cqw; Füllung gleitet per transform (Feder) */
-.f-energy .bar{position:relative;height:1.3cqw;margin-top:2.6cqw;border-radius:1cqw;background:var(--trk)}
-.f-energy .bar.g{margin-top:3cqw;transition:--g calc(var(--sd) * 2.2) var(--spring)}
-.f-energy .bar.today{margin-top:2.4cqw}
+/* Balken 1,3 cqmin; Füllung gleitet per transform (Feder) */
+.f-energy .bar{position:relative;height:1.3cqmin;margin-top:2.6cqmin;border-radius:1cqmin;background:var(--trk)}
+.f-energy .bar.g{margin-top:3cqmin;transition:--g calc(var(--sd) * 2.2) var(--spring)}
+.f-energy .bar.today{margin-top:2.4cqmin}
 .f-energy .on .bar{background:color-mix(in srgb,currentColor 15%,transparent)}
-.f-energy .cl{position:absolute;inset:0;overflow:hidden;border-radius:1cqw}
-.f-energy .cl>i{position:absolute;inset:0;border-radius:1cqw;transform:translateX(calc((var(--v,0) - 1) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
+.f-energy .cl{position:absolute;inset:0;overflow:hidden;border-radius:1cqmin}
+.f-energy .cl>i{position:absolute;inset:0;border-radius:1cqmin;transform:translateX(calc((var(--v,0) - 1) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
 .f-energy .soc i{background:#28b04a}.f-energy .carSoc i{background:#1d8fd8}.f-energy .today i{background:#ffd60a}
 /* Netz: Mitte = 0, rechts grün Einspeisung, links orange Bezug; --g (−1…1) federt durch die Mitte */
 .f-energy .bar.g .r{left:50%}.f-energy .bar.g .l{right:50%}
 .f-energy .bar.g .r i{background:#30d158;transform:translateX(calc((max(var(--g),0) - 1) * 100%));transition:none}
 .f-energy .bar.g .l i{background:#ff9f0a;transform:translateX(calc((1 + min(var(--g),0)) * 100%));transition:none}
-.f-energy .bar.mid::after{content:"";position:absolute;left:50%;top:-.6cqw;bottom:-.6cqw;width:.3cqw;margin-left:-.15cqw;background:currentColor;border-radius:.2cqw}
-.f-energy .use .sub{margin-top:1.8cqw;color:#c8ffd4}.f-energy .use .sub.imp{color:#ffd9a8}
+.f-energy .bar.mid::after{content:"";position:absolute;left:50%;top:-.6cqmin;bottom:-.6cqmin;width:.3cqmin;margin-left:-.15cqmin;background:currentColor;border-radius:.2cqmin}
+.f-energy .use .sub{margin-top:1.8cqmin;color:#c8ffd4}.f-energy .use .sub.imp{color:#ffd9a8}
 .f-energy.light .use .sub{color:#248a3d}.f-energy.light .use .sub.imp{color:#c93400}
 .f-energy .use .sub.z{color:#ffffff9e}.f-energy.light .use .sub.z{color:#828284}
-.f-energy .et.on .sub{margin-top:1.8cqw}
-.f-energy .tmr .pk{margin-top:2cqw}
+.f-energy .et.on .sub{margin-top:1.8cqmin}
+.f-energy .tmr .pk{margin-top:2cqmin}
 /* Weiße An-Kacheln (Akku, e-Golf): Fläche #fffe → #ffffffc8, Schrift im Face-Ton */
 /* Glas wie Home-Kachel, aber wie im Entwurf gesättigter (backdrop saturate 1.3 + Weiß 6 %): Wallpaper-Schicht als ::after mit Filter (statisch, einmal gerastert) */
 /* Uhr: dieselbe Glasfläche, rund (Entwurf: .g mit border-radius 50 %) */
 .f-energy:not(.light) :is(.et,.dial.glass){background:none}
-.f-energy:not(.light) :is(.et,.dial.glass){isolation:isolate;box-shadow:0 0 0 .13cqw #0000002e,0 .6cqw 2cqw #0003}   /* nur Außenlinie + Schatten: die helle Kante zeichnet ::after, sonst steht sie doppelt */
+.f-energy:not(.light) :is(.et,.dial.glass){isolation:isolate;box-shadow:0 0 0 .13cqmin #0000002e,0 .6cqmin 2cqmin #0003}   /* nur Außenlinie + Schatten: die helle Kante zeichnet ::after, sonst steht sie doppelt */
 .f-energy:not(.light) :is(.et,.dial.glass)::after{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;filter:saturate(1.3);
-  box-shadow:inset 0 .25cqw .1cqw #ffffff59,inset 0 -.25cqw .1cqw #ffffff40,inset 0 0 0 .25cqw #ffffff2e;   /* helle Glaskante: ::after (isolation) liegt über den inset-Schatten des Elements */
-  background:linear-gradient(165deg,#fff3,#fff1 45%,#fff0 75%),linear-gradient(#ffffff0f,#ffffff0f),var(--wpb) calc(-1*(var(--pad) + var(--c)*(var(--t) + var(--gap)))) calc(-1*(var(--pad) + var(--r)*(var(--t) + var(--gap))))/100cqw 100cqw}
+  box-shadow:inset 0 .25cqmin .1cqmin #ffffff59,inset 0 -.25cqmin .1cqmin #ffffff40,inset 0 0 0 .25cqmin #ffffff2e;   /* helle Glaskante: ::after (isolation) liegt über den inset-Schatten des Elements */
+  background:linear-gradient(165deg,#fff3,#fff1 45%,#fff0 75%),linear-gradient(#ffffff0f,#ffffff0f),var(--wpb) calc(-1*(var(--pad) + var(--c)*(var(--t) + var(--gap)))) calc(-1*(var(--pad) + var(--r)*(var(--t) + var(--gap))))/100cqmin 100cqmin}
 @supports (corner-shape:squircle){.f-energy:not(.light) .et::after{corner-shape:squircle}}   /* corner-shape erbt nicht: ohne das ist die Glaskante rund, die Kachel selbst Squircle → versetzter Doppelrand an den Ecken */
 .f-energy:not(.light) .et.on{color:var(--eink)}.f-energy:not(.light) .et.on .sub{color:var(--eink2)}
 .f-energy:not(.light) .et.on::before{background:linear-gradient(#fffe,#ffffffc8)}
-/* Solarkurve: Fläche 24×11 cqw, rechts 4 / unten 4,4; Fenster 1 cqw größer + 4 cqw weiche Kante rechts (Wischblende) */
-.f-energy .cw{position:absolute;right:0;bottom:3.4cqw;width:29cqw;height:13cqw;overflow:hidden;pointer-events:none;
-  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 4cqw),#0000);mask:linear-gradient(90deg,#000 calc(100% - 4cqw),#0000)}
-.f-energy .ci{position:absolute;left:1cqw;top:1cqw;width:24cqw;height:11cqw}
+/* Solarkurve: Fläche 24×11 cqmin, rechts 4 / unten 4,4; Fenster 1 cqmin größer + 4 cqmin weiche Kante rechts (Wischblende) */
+.f-energy .cw{position:absolute;right:0;bottom:3.4cqmin;width:29cqmin;height:13cqmin;overflow:hidden;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 4cqmin),#0000);mask:linear-gradient(90deg,#000 calc(100% - 4cqmin),#0000)}
+.f-energy .ci{position:absolute;left:1cqmin;top:1cqmin;width:24cqmin;height:11cqmin}
 .f-energy .ci svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .f-energy .ci .ln{fill:none;stroke:#ffd60a;stroke-width:1.6;vector-effect:non-scaling-stroke}
 .f-energy .ci .fc{fill:none;stroke:currentColor;stroke-opacity:.45;stroke-width:1.4;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
 .f-energy.light .ci .ln{stroke:#e0a800}
-/* Layout „Liste“ (Maße aus dem Mockup, 480 px = 100 cqw) */
-.f-energy.el-list>.elh{position:absolute;left:7cqw;top:5.6cqw;font-size:7.6cqw;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.f-energy.el-list>time{position:absolute;right:6cqw;top:6.4cqw;font-size:4.4cqw;font-weight:600;line-height:1;opacity:.75}
-.f-energy .ehero{position:absolute;left:7cqw;top:17.5cqw}
-.f-energy .ehero .enum{font-size:12cqw;line-height:1;margin:0}.f-energy .ehero .enum small{font-size:4.4cqw;font-weight:500}
-.f-energy .ehero .gl{margin-top:2.4cqw;font-size:3.4cqw;font-weight:600;color:#c8ffd4}.f-energy .ehero .gl.imp{color:#ffd9a8}.f-energy .ehero .gl.z{color:inherit;opacity:.62}
+/* Layout „Liste“ (Maße aus dem Mockup, 480 px = 100 cqmin) */
+.f-energy.el-list>.elh{position:absolute;left:7cqmin;top:5.6cqmin;font-size:7.6cqmin;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.f-energy.el-list>time{position:absolute;right:6cqmin;top:6.4cqmin;font-size:4.4cqmin;font-weight:600;line-height:1;opacity:.75}
+.f-energy .ehero{position:absolute;left:7cqmin;top:17.5cqmin}
+.f-energy .ehero .enum{font-size:12cqmin;line-height:1;margin:0}.f-energy .ehero .enum small{font-size:4.4cqmin;font-weight:500}
+.f-energy .ehero .gl{margin-top:2.4cqmin;font-size:3.4cqmin;font-weight:600;color:#c8ffd4}.f-energy .ehero .gl.imp{color:#ffd9a8}.f-energy .ehero .gl.z{color:inherit;opacity:.62}
 .f-energy.light .ehero .gl{color:#248a3d}.f-energy.light .ehero .gl.imp{color:#c93400}
-.f-energy.el-list .cw{right:2cqw;top:15.5cqw;bottom:auto}
-.f-energy .elc{position:absolute;left:4cqw;right:4cqw;top:40cqw;bottom:4cqw;display:flex;flex-direction:column;overflow:hidden;border-radius:6cqw;background:color-mix(in srgb,currentColor 11%,transparent);box-shadow:inset 0 0 0 .3cqw color-mix(in srgb,currentColor 13%,transparent)}
-.f-energy .erow{flex:1;display:flex;align-items:center;gap:3.2cqw;padding:0 4cqw;position:relative;transition:background-color .3s,opacity .3s}
+.f-energy.el-list .cw{right:2cqmin;top:15.5cqmin;bottom:auto}
+.f-energy .elc{position:absolute;left:4cqmin;right:4cqmin;top:40cqmin;bottom:4cqmin;display:flex;flex-direction:column;overflow:hidden;border-radius:6cqmin;background:color-mix(in srgb,currentColor 11%,transparent);box-shadow:inset 0 0 0 .3cqmin color-mix(in srgb,currentColor 13%,transparent)}
+.f-energy .erow{flex:1;display:flex;align-items:center;gap:3.2cqmin;padding:0 4cqmin;position:relative;transition:background-color .3s,opacity .3s}
 .f-energy .erow:active{background:color-mix(in srgb,currentColor 12%,transparent);transition:none}
-.f-energy .erow+.erow::before{content:"";position:absolute;top:0;left:14cqw;right:0;height:.3cqw;background:color-mix(in srgb,currentColor 14%,transparent)}
+.f-energy .erow+.erow::before{content:"";position:absolute;top:0;left:14cqmin;right:0;height:.3cqmin;background:color-mix(in srgb,currentColor 14%,transparent)}
 .f-energy .erow.na{opacity:.4}
-.f-energy .erow .ic{display:grid;place-items:center;flex:none;width:8.4cqw;height:8.4cqw;border-radius:27%;font-size:5cqw;color:var(--ic);background:var(--c)}
-.f-energy .erow .tx{flex:1;min-width:0;font-size:4cqw;font-weight:500;line-height:1.2;white-space:nowrap}
-.f-energy .erow .tx small{display:block;min-height:1.2em;font-size:2.8cqw;font-weight:400;opacity:.62;overflow:hidden;text-overflow:ellipsis}
-.f-energy .erow .erval{font-size:4.4cqw;margin:0;font-weight:600}.f-energy .erow .erval small{font-size:1em;font-weight:600;white-space:pre}
+.f-energy .erow .ic{display:grid;place-items:center;flex:none;width:8.4cqmin;height:8.4cqmin;border-radius:27%;font-size:5cqmin;color:var(--ic);background:var(--c)}
+.f-energy .erow .tx{flex:1;min-width:0;font-size:4cqmin;font-weight:500;line-height:1.2;white-space:nowrap}
+.f-energy .erow .tx small{display:block;min-height:1.2em;font-size:2.8cqmin;font-weight:400;opacity:.62;overflow:hidden;text-overflow:ellipsis}
+.f-energy .erow .erval{font-size:4.4cqmin;margin:0;font-weight:600}.f-energy .erow .erval small{font-size:1em;font-weight:600;white-space:pre}
 .f-energy .erow .erval .num{justify-items:end}
 @media (prefers-reduced-motion:reduce){.f-energy *{transition:none!important}}
 /* ---------- Detailansicht #edet: Kopf/✕/Uhr = #climate/#dimmer (index.html), Karte = .wcard Wetter-Detail y-MO 08900 (weather.js) ---------- */
@@ -639,67 +639,67 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #edet.mono{--sb:#ebebf599}
 #edet.light{--trk:#0000001a;--sb:#828284;--y:#e0a800;--gn:#28b04a;--bl:#1d8fd8;color:#1c1c1e}
 #edet.light .x{background:#0000000f}
-/* Werte mittig (Wetter-Detail: Zahl 16,2 cqw, Zeilen 3,85 cqw im Abstand 4,8; Zustandszeile wie „Cooling to“ 4,8 cqw); Zahl Medium wie Klima/Licht */
+/* Werte mittig (Wetter-Detail: Zahl 16,2 cqmin, Zeilen 3,85 cqmin im Abstand 4,8; Zustandszeile wie „Cooling to“ 4,8 cqmin); Zahl Medium wie Klima/Licht */
 #edet .dh>*{position:absolute;left:0;right:0;text-align:center;line-height:1;white-space:nowrap}
-#edet .dl{top:14.7cqw;font-size:4.8cqw}
-#edet .dv{top:19.7cqw;display:flex;justify-content:center;align-items:baseline;font-size:16.2cqw;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#edet .dv small{font-size:.48em;font-weight:400;margin-left:.12em;letter-spacing:0;opacity:.62}   /* Einheit wie „%“ im Licht-Vollbild (#dimmer small: 14 von 29 cqw, Regular, blass) */
-#edet .dm{font-size:3.85cqw}
-#edet .m1{top:38.4cqw}#edet .m2{top:43.2cqw}
-#edet .wb .m1{top:42.2cqw}#edet .wb .m2{top:47cqw}
+#edet .dl{top:14.7cqmin;font-size:4.8cqmin}
+#edet .dv{top:19.7cqmin;display:flex;justify-content:center;align-items:baseline;font-size:16.2cqmin;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#edet .dv small{font-size:.48em;font-weight:400;margin-left:.12em;letter-spacing:0;opacity:.62}   /* Einheit wie „%“ im Licht-Vollbild (#dimmer small: 14 von 29 cqmin, Regular, blass) */
+#edet .dm{font-size:3.85cqmin}
+#edet .m1{top:38.4cqmin}#edet .m2{top:43.2cqmin}
+#edet .wb .m1{top:42.2cqmin}#edet .wb .m2{top:47cqmin}
 #edet .dm.imp{color:#ffd9a8}#edet .dm.exp{color:#c8ffd4}#edet.light .dm.imp{color:#c93400}#edet.light .dm.exp{color:#248a3d}   /* Netztext wie Kachel Verbrauch */
 /* Füllstand: Kachelbalken (Entwurf) groß, Füllung per transform */
-#edet .dbr{left:30cqw;right:30cqw;top:37.8cqw;height:1.6cqw;border-radius:.8cqw;background:var(--trk)}
+#edet .dbr{left:30cqmin;right:30cqmin;top:37.8cqmin;height:1.6cqmin;border-radius:.8cqmin;background:var(--trk)}
 #edet .dbr .cl{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 #edet .dbr i{position:absolute;inset:0;border-radius:inherit;background:var(--y);transform:translateX(calc((var(--v,0) - 1) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
 #edet .dbr.gr i{background:var(--gn)}#edet .dbr.bl i{background:var(--bl)}
-#edet .dbr .lm{position:absolute;left:0;right:0;top:-.6cqw;bottom:-.6cqw;pointer-events:none;transform:translateX(calc(var(--l,1) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
-#edet .dbr .lm::before{content:'';position:absolute;left:-.15cqw;top:0;bottom:0;width:.3cqw;border-radius:.2cqw;background:currentColor}   /* Ladelimit-Strich wie die Nullmarke der Kachel Verbrauch */
+#edet .dbr .lm{position:absolute;left:0;right:0;top:-.6cqmin;bottom:-.6cqmin;pointer-events:none;transform:translateX(calc(var(--l,1) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
+#edet .dbr .lm::before{content:'';position:absolute;left:-.15cqmin;top:0;bottom:0;width:.3cqmin;border-radius:.2cqmin;background:currentColor}   /* Ladelimit-Strich wie die Nullmarke der Kachel Verbrauch */
 /* Karte: Maße/Schrift aus .wcard; Glas = dunkler Ton des Face wie rgb(11 78 149/.5) auf dem Wetterhimmel, ohne Live-Blur (Hintergrund ist schon Blur-Wallpaper) */
-#edet .wcard{position:absolute;top:53cqw;background:hsl(var(--h) 86% 31% / .5);-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
+#edet .wcard{position:absolute;top:53cqmin;background:hsl(var(--h) 86% 31% / .5);-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
 #edet.mono .wcard{background:#ffffff1a}#edet.light .wcard{background:#e8e8e8}
 #edet .wsub{color:var(--sb)}
 #edet.light .wseg button.on{background:#fff}
-#edet .whours span{margin-top:1.4cqw}
-#edet .whours em{font-style:normal;font-size:3cqw;font-weight:500;margin-top:1cqw;color:var(--sb)}
+#edet .whours span{margin-top:1.4cqmin}
+#edet .whours em{font-style:normal;font-size:3cqmin;font-weight:500;margin-top:1cqmin;color:var(--sb)}
 #edet .ecol{overflow:visible}#edet .ecol>div{flex:1 1 0}
-#edet .dot{display:inline-block;width:2.2cqw;height:2.2cqw;margin-right:1cqw;border-radius:50%;vertical-align:-.1em}
+#edet .dot{display:inline-block;width:2.2cqmin;height:2.2cqmin;margin-right:1cqmin;border-radius:50%;vertical-align:-.1em}
 #edet .so{background:var(--y)}#edet .ak{background:var(--gn)}#edet .nz{background:var(--or)}#edet.light .nz{background:#c93400}   /* hell: Netz wie .dm.imp, sonst neben Solar #e0a800 kaum unterscheidbar */
 /* Werte gleiten nach dem Aufklappen ein wie die Stundenleiste (fillHours: 40 %, Feder, 25 ms Versatz) */
 #edet .whours>div>:not(b,.hb){transition:opacity .5s,transform .5s var(--spring);transition-delay:calc(var(--i,0) * 25ms)}
 #edet.ni .whours>div>:not(b,.hb){opacity:0;transform:translateY(40%)}
-/* Kurve: Fläche 13 cqw, Achse darunter; Fenster 5 cqw breiter mit weicher Kante (Einzeichnen wie die Kachel) */
-#edet .ech{position:relative;height:16.4cqw;margin:2.45cqw 4.6cqw 0 4.2cqw;--c:currentColor}
-#edet .cv{position:absolute;left:0;top:0;right:-5cqw;height:13cqw;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 4cqw),#0000);mask:linear-gradient(90deg,#000 calc(100% - 4cqw),#0000)}
-#edet .cvi{position:absolute;left:0;top:0;bottom:0;right:5cqw}
+/* Kurve: Fläche 13 cqmin, Achse darunter; Fenster 5 cqmin breiter mit weicher Kante (Einzeichnen wie die Kachel) */
+#edet .ech{position:relative;height:16.4cqmin;margin:2.45cqmin 4.6cqmin 0 4.2cqmin;--c:currentColor}
+#edet .cv{position:absolute;left:0;top:0;right:-5cqmin;height:13cqmin;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 4cqmin),#0000);mask:linear-gradient(90deg,#000 calc(100% - 4cqmin),#0000)}
+#edet .cvi{position:absolute;left:0;top:0;bottom:0;right:5cqmin}
 #edet .cvi svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#edet .cvi .ln{fill:none;stroke:var(--c);stroke-width:.3cqw;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-#edet .cvi .fc{fill:none;stroke:currentColor;stroke-opacity:.5;stroke-width:.22cqw;stroke-dasharray:.4cqw .6cqw;vector-effect:non-scaling-stroke}
+#edet .cvi .ln{fill:none;stroke:var(--c);stroke-width:.3cqmin;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#edet .cvi .fc{fill:none;stroke:currentColor;stroke-opacity:.5;stroke-width:.22cqmin;stroke-dasharray:.4cqmin .6cqmin;vector-effect:non-scaling-stroke}
 #edet .cvi .bd{fill:currentColor;fill-opacity:.1}
 #edet.pv .ech{--c:var(--y)}#edet.bat .ech{--c:var(--gn)}
 #edet .gg .ar{fill:var(--c);fill-opacity:.3}#edet .ex{--c:var(--gn)}#edet .im{--c:var(--or)}
-#edet .gg.z{fill:none;stroke:currentColor;stroke-opacity:.45;stroke-width:.15cqw;vector-effect:non-scaling-stroke}
+#edet .gg.z{fill:none;stroke:currentColor;stroke-opacity:.45;stroke-width:.15cqmin;vector-effect:non-scaling-stroke}
 #edet[data-sg=home] .gg,#edet[data-sg=grid] .hh{display:none}
-#edet .ax{position:absolute;left:0;right:0;top:13.6cqw}
-#edet .ax span{position:absolute;translate:-50% 0;font-size:2.9cqw;font-weight:500;line-height:1;color:var(--sb);white-space:nowrap}
+#edet .ax{position:absolute;left:0;right:0;top:13.6cqmin}
+#edet .ax span{position:absolute;translate:-50% 0;font-size:2.9cqmin;font-weight:500;line-height:1;color:var(--sb);white-space:nowrap}
 #edet .ax small,#edet .whours small{font-size:.76em}
 /* Autarkie: Anteile als ein Balken, Teile federn per transform */
-#edet .sb{position:relative;height:3.6cqw;margin:3cqw 4.6cqw 0 4.2cqw;border-radius:1.8cqw;overflow:hidden;background:var(--trk)}
+#edet .sb{position:relative;height:3.6cqmin;margin:3cqmin 4.6cqmin 0 4.2cqmin;border-radius:1.8cqmin;overflow:hidden;background:var(--trk)}
 #edet .sb i{position:absolute;inset:0;transform-origin:0 0;transform:translateX(calc(var(--x,0) * 100%)) scaleX(var(--w,0));transition:transform calc(var(--sd) * 2.2) var(--spring)}
 #edet.ni .sb i{transform:scaleX(0)}
 /* Stundenbalken (Heute/Morgen): Prognose blass, heute Ist gelb davor */
-#edet .hb{position:relative;width:2.8cqw;height:13cqw;margin-top:1.6cqw;overflow:hidden;border-radius:1.4cqw}
+#edet .hb{position:relative;width:2.8cqmin;height:13cqmin;margin-top:1.6cqmin;overflow:hidden;border-radius:1.4cqmin}
 #edet .hb i{position:absolute;inset:0;border-radius:inherit;transform:translateY(calc((1 - var(--v,0)) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring) calc(var(--i,0) * 25ms)}
 #edet .hb .p{background:currentColor;opacity:.3}#edet .hb .a{background:var(--y)}
 #edet.ni .hb i{transform:translateY(100%)}#edet.ni .dbr i{transform:translateX(-100%)}
 /* e-Golf: Lademodus = .wseg mit Text, Ladelimit = Regler wie Licht/Kontrollzentrum (Füllung per transform, Text an der Füllkante geteilt) */
-#edet .emode{margin:2.2cqw 4.6cqw 0 4.2cqw}
-#edet .emode button{flex:1;width:auto;font-size:3.3cqw;font-weight:600}
-#edet.aut .wcard{top:50.4cqw}#edet.aut .emode{margin-top:1.4cqw}#edet.aut .emode button{height:5.4cqw}#edet.aut .sb{margin-top:2.2cqw}   /* Autarkie: Segment + zwei Textzeilen im Kopf, Karte rückt hoch, damit die Prozentzeile der Spalten nicht abgeschnitten wird */
-#edet .sl{position:relative;height:6.6cqw;margin:2.2cqw 4.6cqw 0 4.2cqw;border-radius:2.2cqw;overflow:hidden;background:var(--trk);cursor:pointer;touch-action:none;transition:scale var(--sd) var(--spring);outline:0}
+#edet .emode{margin:2.2cqmin 4.6cqmin 0 4.2cqmin}
+#edet .emode button{flex:1;width:auto;font-size:3.3cqmin;font-weight:600}
+#edet.aut .wcard{top:50.4cqmin}#edet.aut .emode{margin-top:1.4cqmin}#edet.aut .emode button{height:5.4cqmin}#edet.aut .sb{margin-top:2.2cqmin}   /* Autarkie: Segment + zwei Textzeilen im Kopf, Karte rückt hoch, damit die Prozentzeile der Spalten nicht abgeschnitten wird */
+#edet .sl{position:relative;height:6.6cqmin;margin:2.2cqmin 4.6cqmin 0 4.2cqmin;border-radius:2.2cqmin;overflow:hidden;background:var(--trk);cursor:pointer;touch-action:none;transition:scale var(--sd) var(--spring);outline:0}
 #edet .sl.drag{scale:.97}
-#edet .sl:focus-visible{outline:.4cqw solid currentColor;outline-offset:.3cqw}
-#edet .sl .t{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 3.2cqw;font-size:3.3cqw;font-weight:600}
+#edet .sl:focus-visible{outline:.4cqmin solid currentColor;outline-offset:.3cqmin}
+#edet .sl .t{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 3.2cqmin;font-size:3.3cqmin;font-weight:600}
 #edet .sl .f{position:absolute;inset:0;overflow:hidden;background:#fff;transform:translateX(calc((var(--f,0) - 1) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
 #edet .sl .in{position:absolute;inset:0;color:hsl(var(--h) 88% 19%);transform:translateX(calc((1 - var(--f,0)) * 100%));transition:transform calc(var(--sd) * 2.2) var(--spring)}
 #edet.mono .sl .in,#edet.light .sl .in{color:#1c1c1e}

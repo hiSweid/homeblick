@@ -55,16 +55,16 @@ export function sparkSync(els) {
 }
 
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', `<style>
-.tile[data-sv=spark] .spw{position:relative;flex:none;align-self:stretch;height:7cqw;margin:0 4.5cqw 1.5cqw;color:var(--accent,currentColor)}
-.tile[data-sv=spark][data-size="2x1"]:not(.thermo){gap:3cqw}.tile[data-sv=spark][data-size="2x1"] .big{flex:0 1 auto;max-width:45%;font-size:9cqw}
-.tile[data-sv=spark][data-size="2x1"] .spw{flex:1 1 0;order:1;align-self:center;height:11cqw;margin:0}.tile[data-sv=spark][data-size="2x1"] .lbl{order:2;min-width:0}
-.tile[data-sv=spark][data-size="2x2"] .spw{height:22cqw;margin-bottom:4cqw}
+.tile[data-sv=spark] .spw{position:relative;flex:none;align-self:stretch;height:7cqmin;margin:0 4.5cqmin 1.5cqmin;color:var(--accent,currentColor)}
+.tile[data-sv=spark][data-size="2x1"]:not(.thermo){gap:3cqmin}.tile[data-sv=spark][data-size="2x1"] .big{flex:0 1 auto;max-width:45%;font-size:9cqmin}
+.tile[data-sv=spark][data-size="2x1"] .spw{flex:1 1 0;order:1;align-self:center;height:11cqmin;margin:0}.tile[data-sv=spark][data-size="2x1"] .lbl{order:2;min-width:0}
+.tile[data-sv=spark][data-size="2x2"] .spw{height:22cqmin;margin-bottom:4cqmin}
 .spw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .spw .sa{fill:currentColor;opacity:.28;-webkit-mask-image:linear-gradient(#000,#0000);mask-image:linear-gradient(#000,#0000)}
 .spw .sl path{fill:none;stroke:currentColor;stroke-width:1.6px;stroke-linecap:round;stroke-linejoin:round}
 .spw svg{animation:spk .9s cubic-bezier(.3,.7,.3,1) both}
-.spw i{position:absolute;right:0;width:1.7cqw;height:1.7cqw;margin:-.85cqw -.85cqw 0 0;border-radius:50%;background:currentColor;box-shadow:0 0 0 .5cqw #ffffff59;animation:spd .4s .7s both}
-.spw em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:2.2cqw;font-weight:500;opacity:.55}
+.spw i{position:absolute;right:0;width:1.7cqmin;height:1.7cqmin;margin:-.85cqmin -.85cqmin 0 0;border-radius:50%;background:currentColor;box-shadow:0 0 0 .5cqmin #ffffff59;animation:spd .4s .7s both}
+.spw em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:2.2cqmin;font-weight:500;opacity:.55}
 @keyframes spk{from{clip-path:inset(-20% 100% -20% 0)}}
 @keyframes spd{from{opacity:0;scale:.3}}
 </style>`);

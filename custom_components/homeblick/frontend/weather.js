@@ -29,10 +29,10 @@ function cloudPal(name, tod) {
 
 // ---------- Szenen ----------
 // Wolkenschicht: Seed, Perioden je Breite (ganzzahlig → nahtlos), Bedeckung 0–1, Band oben/unten (0–1 der Höhe),
-// Höhe + Oberkante in cqw, Sekunden je Bildbreite, Deckkraft, Eigenschatten
+// Höhe + Oberkante in cqmin, Sekunden je Bildbreite, Deckkraft, Eigenschatten
 const cl = (s, k, c, y0, y1, h, t, d, o = 1, ab = .6, soft = 1.4, ay = 1) => ({ s, k, c, y0, y1, h, t, d, o, ab, soft, ay });
-// Niederschlag: Dichte je 100×100 cqw, Länge bzw. Radius (cqw), Strichbreite (cqw), Deckkraft, Kachelhöhe (cqw), Fallgeschwindigkeit (cqw/s).
-// Kacheln sind 120 cqw breit (keine Wiederholung nebeneinander), Höhen/Tempo je Ebene verschieden (kein gemeinsamer Takt).
+// Niederschlag: Dichte je 100×100 cqmin, Länge bzw. Radius (cqmin), Strichbreite (cqmin), Deckkraft, Kachelhöhe (cqmin), Fallgeschwindigkeit (cqmin/s).
+// Kacheln sind 120 cqmin breit (keine Wiederholung nebeneinander), Höhen/Tempo je Ebene verschieden (kein gemeinsamer Takt).
 const rn = (n, len, w, a, h, v) => ({ n, len, w, a, h, v, tw: 120 });
 const sn = (n, r0, r1, a, h, v, soft = .5, tw = 120) => ({ n, r0, r1, a, h, v, soft, tw });
 const SCENES = {
@@ -115,19 +115,19 @@ async function build(sky, cond, tod, wind, key) {
   c.style.background = `linear-gradient(${G.length > 3 ? G : [G[0], G[1] + ' 55%', G[2]]})`;
   sky.style.background = c.style.background;   // Himmelsfarbe sofort, Texturen folgen (kein hellblauer Kaltstart)
   const lay = (cls, style, inner = '') => `<i class="${cls}" style="${style}">${inner}</i>`;
-  if (S.sun && tod !== 'night') h.push(tod === 'dusk' ? lay('wsun dusk', '--x:18cqw;--y:104cqw') : lay('wsun', '--x:26cqw;--y:-8cqw'));
+  if (S.sun && tod !== 'night') h.push(tod === 'dusk' ? lay('wsun dusk', '--x:18cqmin;--y:104cqmin') : lay('wsun', '--x:26cqmin;--y:-8cqmin'));
   if (S.stars && tod === 'night') {
     // 4 Ebenen, Kachelgrößen und Perioden teilerfremd → kein sichtbares Raster, kein gemeinsames Atmen
     const ST = [[130, .05, .16, 59, 3.7], [90, .06, .2, 41, 5.3], [60, .07, .24, 53, 4.4], [30, .09, .28, 67, 6.1]];
     (await Promise.all(ST.map(([n, a, b, t], i) => dotTex(sn(n, a, b, 1, t, 0, .6, t), px, i + 1))))
-      .forEach((u, i) => h.push(lay('wst', `--img:${u};--t:${ST[i][3]}cqw;--d:${ST[i][4]}s;--dl:-${(r() * 5).toFixed(1)}s`)));
-    for (let i = 0; i < 6; i++) h.push(lay('wbs', `left:${8 + r() * 84}cqw;top:${4 + r() * 46}cqw;--d:${2 + r() * 3}s;--dl:-${r() * 4}s`));
+      .forEach((u, i) => h.push(lay('wst', `--img:${u};--t:${ST[i][3]}cqmin;--d:${ST[i][4]}s;--dl:-${(r() * 5).toFixed(1)}s`)));
+    for (let i = 0; i < 6; i++) h.push(lay('wbs', `left:${8 + r() * 84}cqmin;top:${4 + r() * 46}cqmin;--d:${2 + r() * 3}s;--dl:-${r() * 4}s`));
   }
   const pal = cloudPal(S.cloud || 'white', tod), cls = await Promise.all((S.clouds || []).map(o => cloudTex(o, pal, px))), lit = S.bolt && await cloudTex(S.clouds[0], cloudPal('lit', tod === 'night' ? 'day' : tod), px);
   cls.forEach((u, i) => {
     const o = S.clouds[i];
-    if (i === cls.length - 1 && S.sun && tod === 'day') h.push(lay('wsun hi', '--x:26cqw;--y:-8cqw'));
-    const st = `top:${o.t}cqw;height:${o.h}cqw;--d:${o.d}s;--dl:-${(r() * o.d).toFixed(1)}s`;
+    if (i === cls.length - 1 && S.sun && tod === 'day') h.push(lay('wsun hi', '--x:26cqmin;--y:-8cqmin'));
+    const st = `top:${o.t}cqmin;height:${o.h}cqmin;--d:${o.d}s;--dl:-${(r() * o.d).toFixed(1)}s`;
     if (i === 0 && S.bolt) h.push(lay('wfl', '--x:50%'));
     h.push(lay('wcl', `${st};opacity:${o.o};--img:${u}`));
     if (i === 0 && S.bolt) h.push(lay('wcl wlit', `${st};--img:${lit}`));
@@ -136,17 +136,17 @@ async function build(sky, cond, tod, wind, key) {
   if (S.fog) {
     const fp = cloudPal(S.cloud === 'dust' ? 'dust' : 'fog', tod), fo = [cl(41, 2, .7, .15, 1.15, 100, 0, 300, .5, .1, 3, 3.5), cl(43, 3, .6, .3, 1.2, 100, 0, 190, .45, .1, 3, 4)];
     (await Promise.all(fo.map(o => cloudTex(o, fp, px)))).forEach((u, i) =>
-      h.push(lay(`wcl${i ? ' rev' : ''}`, `top:0;height:100cqw;opacity:${fo[i].o};--img:${u};--d:${fo[i].d}s;--dl:-${(r() * 100).toFixed(1)}s`)));
+      h.push(lay(`wcl${i ? ' rev' : ''}`, `top:0;height:100cqmin;opacity:${fo[i].o};--img:${u};--d:${fo[i].d}s;--dl:-${(r() * 100).toFixed(1)}s`)));
   }
   if (S.fog || S.haze) h.push(lay('whz', ''));
-  const pre = [], fall = (u, o) => `--img:${u};--s:${o.h}cqw;--w:${o.tw}cqw;--d:${(o.h / o.v).toFixed(3)}s;--dl:-${(r() * o.h / o.v).toFixed(3)}s;background-position-x:${(r() * o.tw).toFixed(1)}cqw`;
+  const pre = [], fall = (u, o) => `--img:${u};--s:${o.h}cqmin;--w:${o.tw}cqmin;--d:${(o.h / o.v).toFixed(3)}s;--dl:-${(r() * o.h / o.v).toFixed(3)}s;background-position-x:${(r() * o.tw).toFixed(1)}cqmin`;
   // Dünne Vorderebenen (große Körner/Flocken) als Einzelteilchen mit eigenem Tempo → Muster wiederholt sich nie
   const pts = (o, snow) => Array.from({ length: Math.round(o.n * 1.9) }, () => {
     const d = snow && 2 * (o.r0 + (o.r1 - o.r0) * r() ** 2), T = 150 / (o.v * (.85 + .3 * r()));
-    return lay(snow ? 'wpt sn' : 'wpt', `left:${(r() * 138).toFixed(1)}cqw;width:${(d || o.w).toFixed(2)}cqw;height:${(d || o.len * (.55 + .45 * r())).toFixed(2)}cqw;--o:${(o.a * (.5 + .5 * r())).toFixed(2)};--k:${100 - (o.soft || 0) * 100}%;animation-duration:${T.toFixed(2)}s,${(3 + r() * 2).toFixed(1)}s;animation-delay:-${(r() * T).toFixed(2)}s,-${(r() * 4).toFixed(1)}s`);
+    return lay(snow ? 'wpt sn' : 'wpt', `left:${(r() * 138).toFixed(1)}cqmin;width:${(d || o.w).toFixed(2)}cqmin;height:${(d || o.len * (.55 + .45 * r())).toFixed(2)}cqmin;--o:${(o.a * (.5 + .5 * r())).toFixed(2)};--k:${100 - (o.soft || 0) * 100}%;animation-duration:${T.toFixed(2)}s,${(3 + r() * 2).toFixed(1)}s;animation-delay:-${(r() * T).toFixed(2)}s,-${(r() * 4).toFixed(1)}s`);
   }).join('');
   for (const o of [...S.rain || [], ...S.hail || []]) pre.push(o.n > 30 ? rainTex(o, px).then(u => lay('wpr', fall(u, o))) : pts(o));
-  const sno = (S.snow || []).map((o, i) => o.n > 30 ? dotTex(o, px, 9).then(u => lay('wsw', `--sx:${(.6 + i * 1.4).toFixed(1)}cqw;--d:${(2.6 + i * 1.3 + r()).toFixed(1)}s;--dl:-${(r() * 4).toFixed(1)}s`, lay('wpr', fall(u, o)))) : pts(o, 1));
+  const sno = (S.snow || []).map((o, i) => o.n > 30 ? dotTex(o, px, 9).then(u => lay('wsw', `--sx:${(.6 + i * 1.4).toFixed(1)}cqmin;--d:${(2.6 + i * 1.3 + r()).toFixed(1)}s;--dl:-${(r() * 4).toFixed(1)}s`, lay('wpr', fall(u, o)))) : pts(o, 1));
   // Regen fällt schräg, mit Wind schräger; Schnee fällt langsamer und wird deshalb stärker verweht
   const tilt = async (a, l) => l.length && h.push(lay('wtilt', `--a:${a.toFixed(1)}deg`, (await Promise.all(l)).join('')));
   await tilt(Math.min(22, 5 + (wind || 0) * .5), pre);
@@ -156,7 +156,7 @@ async function build(sky, cond, tod, wind, key) {
     const id = 'wg' + ++uid, y = [.5, 57, 3, 62][i] + r() * 3, L = 40 + r() * 35, n = 2 + (r() < .5);
     let p = '';
     for (let k = 0; k < n; k++) { const o = k * 2.6, a = 2 + r() * 3; p += `M${(k * 9).toFixed(0)} ${(5 + o).toFixed(1)}c${(25 - k * 4).toFixed(0)} ${-a} ${(55 - k * 6).toFixed(0)} ${a} ${(110 - k * 18).toFixed(0)} ${(-a * .4).toFixed(1)}`; }
-    h.push(lay('wgu', `top:${y.toFixed(1)}cqw;width:${L.toFixed(0)}cqw;--d:${(6 + r() * 3).toFixed(1)}s;--dl:-${(r() * 8).toFixed(1)}s`,
+    h.push(lay('wgu', `top:${y.toFixed(1)}cqmin;width:${L.toFixed(0)}cqmin;--d:${(6 + r() * 3).toFixed(1)}s;--dl:-${(r() * 8).toFixed(1)}s`,
       `<svg viewBox="0 0 120 14" preserveAspectRatio="none"><defs><linearGradient id="${id}"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="${id}f" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation=".35"/></filter></defs><path d="${p}" stroke="url(#${id})" filter="url(#${id}f)"/></svg>`));
   }
   if (sky.dataset.k !== key) return;   // inzwischen anderes Wetter
@@ -255,7 +255,7 @@ export function weatherFace(el, f, place = '') {
 }
 // Stil „Bedingungen“ (Vorlage product-viewer/display_endframe, frames/pv-display_1…5): Ort, große Temperatur, Zustand, H/T mittig;
 // darunter Glaskarte mit Segment Temperatur/Niederschlag/Wind und horizontal scrollender Stundenleiste (HA-Vorhersage hourly).
-// Abweichung: Vorlage lässt die Karte unten aus dem Bild laufen → hier ganz sichtbar (Rand 4,3 cqw wie seitlich, Werte unter den Icons), Ort/Temperatur/Zustand dafür 3 cqw höher
+// Abweichung: Vorlage lässt die Karte unten aus dem Bild laufen → hier ganz sichtbar (Rand 4,3 cqmin wie seitlich, Werte unter den Icons), Ort/Temperatur/Zustand dafür 3 cqmin höher
 const MODES = { t: [tx('Temperatur (°C)'), `<svg viewBox="0 2 28 24">${behind('<circle cx="20" cy="11.3" r="4.2"/>', CL(0, 3.5, 1))}</svg>`], p: [tx('Niederschlag'), '<svg viewBox="0 0 28 24"><path d="M14 2.5s-6.5 8-6.5 12.6a6.5 6.5 0 0 0 13 0C20.5 10.5 14 2.5 14 2.5z"/></svg>'], w: [tx('Wind (km/h)'), FOOT.wind] };
 let hours = null, far = false;   // hours: null = Vorhersage noch nicht geladen (kein Hinweis „Keine Stundenvorhersage“); far: Fern-Ansicht (nur Text), sonst Nah mit Karte
 const setFar = (el, v) => { if (el.closest('.gallery,.custom')) return; el.toggleAttribute('data-far', v); };
@@ -391,27 +391,27 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .wsc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wsky.off *,.wsky.off *::before{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){.wsky *{animation-play-state:paused!important}}
-.wcl{left:0;width:200cqw;background:var(--img) 0 0/100cqw 100% repeat-x;animation:wx-x var(--d) linear var(--dl) infinite}
+.wcl{left:0;width:200cqmin;background:var(--img) 0 0/100cqmin 100% repeat-x;animation:wx-x var(--d) linear var(--dl) infinite}
 .wcl.rev{animation-direction:reverse}
-@keyframes wx-x{to{transform:translateX(-100cqw)}}
-/* 138cqw: deckt das Bild bis 30° Neigung (50·(cos30°+sin30°) = 68,3) */
-.wtilt{inset:-19cqw;rotate:var(--a)}
+@keyframes wx-x{to{transform:translateX(-100cqmin)}}
+/* 138cqmin: deckt das Bild bis 30° Neigung (50·(cos30°+sin30°) = 68,3) */
+.wtilt{inset:-19cqmin;rotate:var(--a)}
 .wsw{inset:0 calc(-1*var(--sx))}
-.wpr{inset:auto 0;top:calc(-1*var(--s));height:calc(138cqw + var(--s));background:var(--img) 0 0/var(--w) var(--s);animation:wx-y var(--d) linear var(--dl) infinite}
+.wpr{inset:auto 0;top:calc(-1*var(--s));height:calc(138cqmin + var(--s));background:var(--img) 0 0/var(--w) var(--s);animation:wx-y var(--d) linear var(--dl) infinite}
 @keyframes wx-y{to{transform:translateY(var(--s))}}
 .wsw{animation:wx-sw var(--d) ease-in-out var(--dl) infinite alternate}
-@keyframes wx-sw{from{transform:translateX(calc(-1*var(--sx,2.2cqw)))}to{transform:translateX(var(--sx,2.2cqw))}}
-.wtilt>.wpt{inset:0 auto auto;border-radius:9cqw;background:linear-gradient(#fff0,rgb(255 255 255/var(--o)) 75%);animation:wx-p linear infinite}
+@keyframes wx-sw{from{transform:translateX(calc(-1*var(--sx,2.2cqmin)))}to{transform:translateX(var(--sx,2.2cqmin))}}
+.wtilt>.wpt{inset:0 auto auto;border-radius:9cqmin;background:linear-gradient(#fff0,rgb(255 255 255/var(--o)) 75%);animation:wx-p linear infinite}
 .wtilt>.wpt.sn{background:radial-gradient(closest-side,rgb(255 255 255/var(--o)),rgb(255 255 255/calc(var(--o)*.85)) var(--k),#fff0);animation:wx-p linear infinite,wx-sw ease-in-out infinite alternate}
-@keyframes wx-p{from{translate:0 -6cqw}to{translate:0 144cqw}}
-.wsun{left:calc(var(--x) - 60cqw);top:calc(var(--y) - 60cqw);width:120cqw;height:120cqw;border-radius:50%}
+@keyframes wx-p{from{translate:0 -6cqmin}to{translate:0 144cqmin}}
+.wsun{left:calc(var(--x) - 60cqmin);top:calc(var(--y) - 60cqmin);width:120cqmin;height:120cqmin;border-radius:50%}
 .wsun{background:radial-gradient(closest-side,#fbfdff,#f2f7ffe6 6%,#e4eeff70 16%,#d8e6ff33 32%,#d8e6ff10 52%,#d8e6ff00);animation:wx-pulse 6s ease-in-out infinite alternate}
 .wsun.hi{opacity:.75;animation:none}
 .wsun.dusk{background:radial-gradient(closest-side,#fff4e0,#ffd9a8d9 6%,#ffb27a75 18%,#ff946033 38%,#ff8a5a00 62%)}
 @keyframes wx-pulse{to{transform:scale(1.08);opacity:.88}}
-.wst{inset:0 0 25cqw;background:var(--img) 0 0/var(--t) var(--t);-webkit-mask-image:linear-gradient(#000 50%,#0000);mask-image:linear-gradient(#000 50%,#0000);animation:wx-tw var(--d) ease-in-out var(--dl) infinite alternate}
+.wst{inset:0 0 25cqmin;background:var(--img) 0 0/var(--t) var(--t);-webkit-mask-image:linear-gradient(#000 50%,#0000);mask-image:linear-gradient(#000 50%,#0000);animation:wx-tw var(--d) ease-in-out var(--dl) infinite alternate}
 @keyframes wx-tw{to{opacity:.4}}
-.wbs{width:.55cqw;height:.55cqw;border-radius:50%;background:#fff;box-shadow:0 0 1cqw .3cqw #cfe0ff99;animation:wx-bs var(--d) ease-in-out var(--dl) infinite alternate}
+.wbs{width:.55cqmin;height:.55cqmin;border-radius:50%;background:#fff;box-shadow:0 0 1cqmin .3cqmin #cfe0ff99;animation:wx-bs var(--d) ease-in-out var(--dl) infinite alternate}
 @keyframes wx-bs{to{opacity:.2;transform:scale(.5)}}
 .wbo{opacity:0}
 .wbo path{fill:none;stroke:#fff;stroke-width:.45;stroke-linejoin:round;stroke-linecap:round}.wbo .b{stroke-width:.25;opacity:.65}.wbo .g{stroke:#a9bcff;stroke-width:2.2;opacity:.55}
@@ -419,9 +419,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .wsc::after{content:'';position:absolute;inset:50% 0 0;background:linear-gradient(#0b162400,#0b16242e);pointer-events:none}
 .wfl{inset:0;opacity:0;background:radial-gradient(circle at var(--x) 12%,#eef2ffeb,#c8d4ff70 32%,#c8d4ff00 72%)}
 .whz{inset:0;background:linear-gradient(#fff0 15%,#ffffff26)}
-.wgu{left:0;width:60cqw;height:6cqw;animation:wx-gu var(--d) ease-in-out var(--dl) infinite}
+.wgu{left:0;width:60cqmin;height:6cqmin;animation:wx-gu var(--d) ease-in-out var(--dl) infinite}
 .wgu path{fill:none;stroke-width:.9;stroke-linecap:round}
-@keyframes wx-gu{0%{transform:translateX(-75cqw);opacity:0}12%,34%{opacity:1}46%,100%{transform:translateX(110cqw);opacity:0}}
+@keyframes wx-gu{0%{transform:translateX(-75cqmin);opacity:0}12%,34%{opacity:1}46%,100%{transform:translateX(110cqmin);opacity:0}}
 .f-weather header{left:8cqmin;top:7.6cqmin;font-size:4.5cqmin;font-weight:500;line-height:1.27}
 .f-weather .wc{display:flex;align-items:center;gap:.9cqmin}
 .wi{display:inline-block;height:1.05em;aspect-ratio:28/24;flex:none;vertical-align:-.15em}
@@ -435,47 +435,47 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .f-weather footer b{font-weight:500}
 .f-weather footer span{opacity:.72}
 /* Stil „Bedingungen“ — Maße aus Website-Bild product-viewer/display_endframe (Nah) und display_startframe (Fern), je auf 784 px skaliert und gemessen:
-   Ort Kappenhöhe 40 px (7,0 cqw, 600, Laufweite −.045em wie SF Display), Temperatur 93 px Ziffernhöhe, Zustand/H-T Kappenhöhe 22 px (3,85 cqw, Regular), Uhr Kappenhöhe 22 px (3,93 cqw);
-   Karte Titel 4,9 cqw, Untertitel 3,3 cqw, Segment 29 × 7,9 cqw (Schaltfläche 9,2 × 6,5), Stundenspalte 14,0 cqw (erste Mitte 12,3 cqw), Symbole 41 px (Sonne mit Strahlen), Gelb #ffcc00.
+   Ort Kappenhöhe 40 px (7,0 cqmin, 600, Laufweite −.045em wie SF Display), Temperatur 93 px Ziffernhöhe, Zustand/H-T Kappenhöhe 22 px (3,85 cqmin, Regular), Uhr Kappenhöhe 22 px (3,93 cqmin);
+   Karte Titel 4,9 cqmin, Untertitel 3,3 cqmin, Segment 29 × 7,9 cqmin (Schaltfläche 9,2 × 6,5), Stundenspalte 14,0 cqmin (erste Mitte 12,3 cqmin), Symbole 41 px (Sonne mit Strahlen), Gelb #ffcc00.
    Fern: Text größer (Ort ×1,21, Temperatur ×1,66, Zustand/H-T ×1,45) und tiefer, ohne Uhr und Karte; Nah: Karte + Uhr kommen gestaffelt dazu. Auslöser (Präsenzmelder/Tipp) ist keine Vorlage, nur Annahme. */
-.wlist{display:none;position:absolute;left:4.2cqw;top:4.2cqw;width:8.6cqw;height:8.6cqw;padding:0;border:0;border-radius:50%;place-items:center;color:#fff;background:#ffffff38;-webkit-backdrop-filter:blur(2cqw);backdrop-filter:blur(2cqw);z-index:4;transition:opacity .4s .2s,scale .2s}.wlist:active{scale:.92}.wlist svg{width:4.6cqw;height:4.6cqw}
+.wlist{display:none;position:absolute;left:4.2cqmin;top:4.2cqmin;width:8.6cqmin;height:8.6cqmin;padding:0;border:0;border-radius:50%;place-items:center;color:#fff;background:#ffffff38;-webkit-backdrop-filter:blur(2cqmin);backdrop-filter:blur(2cqmin);z-index:4;transition:opacity .4s .2s,scale .2s}.wlist:active{scale:.92}.wlist svg{width:4.6cqmin;height:4.6cqmin}
 .wcond[data-pl] .wlist{display:grid}.wcond[data-far] .wlist{opacity:0;pointer-events:none;transition-delay:0s}
-.wpl{corner-shape:squircle;position:absolute;left:4.2cqw;top:14.6cqw;min-width:44cqw;max-width:70cqw;padding:1.6cqw;border-radius:5cqw;background:rgb(11 78 149/.62);-webkit-backdrop-filter:blur(4cqw);backdrop-filter:blur(4cqw);z-index:4;transform-origin:0 0;scale:.6;opacity:0;pointer-events:none;transition:scale var(--sd,.64s) var(--spring,ease-out),opacity .25s}.wpl.open{scale:1;opacity:1;pointer-events:auto}.wcond[data-far] .wpl{display:none}
-.wpl button{display:flex;justify-content:space-between;align-items:center;gap:4cqw;width:100%;padding:2.6cqw 3cqw;border:0;border-radius:3.6cqw;background:none;color:#fff;font-family:inherit;font-size:4.2cqw;font-weight:500;text-align:left}.wpl button.on{background:#ffffff26}.wpl i{font-style:normal;opacity:0}.wpl .on i{opacity:1}
-.wcond>time{right:8.8cqw;top:8.4cqw;font-size:3.93cqw;font-weight:400;transition:opacity .4s .2s}
-.wcond .wtop{left:0;right:0;top:0;height:60cqw;text-align:center}
+.wpl{corner-shape:squircle;position:absolute;left:4.2cqmin;top:14.6cqmin;min-width:44cqmin;max-width:70cqmin;padding:1.6cqmin;border-radius:5cqmin;background:rgb(11 78 149/.62);-webkit-backdrop-filter:blur(4cqmin);backdrop-filter:blur(4cqmin);z-index:4;transform-origin:0 0;scale:.6;opacity:0;pointer-events:none;transition:scale var(--sd,.64s) var(--spring,ease-out),opacity .25s}.wpl.open{scale:1;opacity:1;pointer-events:auto}.wcond[data-far] .wpl{display:none}
+.wpl button{display:flex;justify-content:space-between;align-items:center;gap:4cqmin;width:100%;padding:2.6cqmin 3cqmin;border:0;border-radius:3.6cqmin;background:none;color:#fff;font-family:inherit;font-size:4.2cqmin;font-weight:500;text-align:left}.wpl button.on{background:#ffffff26}.wpl i{font-style:normal;opacity:0}.wpl .on i{opacity:1}
+.wcond>time{right:8.8cqmin;top:8.4cqmin;font-size:3.93cqmin;font-weight:400;transition:opacity .4s .2s}
+.wcond .wtop{left:0;right:0;top:0;height:60cqmin;text-align:center}
 .wcond .wtop>*{position:absolute;left:0;right:0;line-height:1;transform-origin:50% 0;transition:transform var(--sd,.64s) var(--spring,ease-out)}
-.wcond .wtop b{top:16.1cqw;font-size:7cqw;font-weight:600;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4cqw}
-.wcond .wtop>div{top:24.7cqw;font-size:16.2cqw;font-weight:300;padding-left:3.8cqw}
-.wcond .wtop span{font-size:3.85cqw;font-weight:400;letter-spacing:-.045em}
-.wcond .wtop span:nth-of-type(1){top:41.9cqw}
-.wcond .wtop span:nth-of-type(2){top:46.7cqw;word-spacing:.34em}
-.wcond[data-far] .wtop b{transform:translateY(8.1cqw) scale(1.2)}
-.wcond[data-far] .wtop>div{transform:translateY(10.35cqw) scale(1.66)}
-.wcond[data-far] .wtop span:nth-of-type(1){transform:translateY(21.5cqw) scale(1.46)}
-.wcond[data-far] .wtop span:nth-of-type(2){transform:translateY(23.7cqw) scale(1.44)}
+.wcond .wtop b{top:16.1cqmin;font-size:7cqmin;font-weight:600;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4cqmin}
+.wcond .wtop>div{top:24.7cqmin;font-size:16.2cqmin;font-weight:300;padding-left:3.8cqmin}
+.wcond .wtop span{font-size:3.85cqmin;font-weight:400;letter-spacing:-.045em}
+.wcond .wtop span:nth-of-type(1){top:41.9cqmin}
+.wcond .wtop span:nth-of-type(2){top:46.7cqmin;word-spacing:.34em}
+.wcond[data-far] .wtop b{transform:translateY(8.1cqmin) scale(1.2)}
+.wcond[data-far] .wtop>div{transform:translateY(10.35cqmin) scale(1.66)}
+.wcond[data-far] .wtop span:nth-of-type(1){transform:translateY(21.5cqmin) scale(1.46)}
+.wcond[data-far] .wtop span:nth-of-type(2){transform:translateY(23.7cqmin) scale(1.44)}
 .wcond[data-far]>time{opacity:0;transition-delay:0s}
-.wcard{corner-shape:squircle;left:4.4cqw;right:4.3cqw;bottom:4.3cqw;padding-bottom:3.65cqw;border-radius:5.1cqw;background:rgb(11 78 149/.5);-webkit-backdrop-filter:blur(3cqw);backdrop-filter:blur(3cqw);text-shadow:none;overflow:hidden;transition:transform var(--sd,.64s) var(--spring,ease-out) .1s,opacity .4s .1s}
-.wcond[data-far] .wcard{transform:translateY(40cqw);opacity:0;pointer-events:none;transition-delay:0s}
-.wcard header{display:flex;justify-content:space-between;align-items:flex-start;padding:3.65cqw 4.6cqw 0 4.2cqw}
-.wcard header b{display:block;font-size:4.9cqw;font-weight:600;line-height:1.15;letter-spacing:-.03em}
-.wsub{display:block;margin-top:.25cqw;font-size:3.3cqw;color:#acf4ff;line-height:1.2}
-.wseg{display:flex;margin-top:1.12cqw;padding:.7cqw;border-radius:9cqw;background:#00001e1f}
-.wseg button{width:9.2cqw;height:6.5cqw;border-radius:9cqw;display:grid;place-items:center;font-size:3.6cqw;transition:background-color .25s,scale var(--sd) var(--spring)}
+.wcard{corner-shape:squircle;left:4.4cqmin;right:4.3cqmin;bottom:4.3cqmin;padding-bottom:3.65cqmin;border-radius:5.1cqmin;background:rgb(11 78 149/.5);-webkit-backdrop-filter:blur(3cqmin);backdrop-filter:blur(3cqmin);text-shadow:none;overflow:hidden;transition:transform var(--sd,.64s) var(--spring,ease-out) .1s,opacity .4s .1s}
+.wcond[data-far] .wcard{transform:translateY(40cqmin);opacity:0;pointer-events:none;transition-delay:0s}
+.wcard header{display:flex;justify-content:space-between;align-items:flex-start;padding:3.65cqmin 4.6cqmin 0 4.2cqmin}
+.wcard header b{display:block;font-size:4.9cqmin;font-weight:600;line-height:1.15;letter-spacing:-.03em}
+.wsub{display:block;margin-top:.25cqmin;font-size:3.3cqmin;color:#acf4ff;line-height:1.2}
+.wseg{display:flex;margin-top:1.12cqmin;padding:.7cqmin;border-radius:9cqmin;background:#00001e1f}
+.wseg button{width:9.2cqmin;height:6.5cqmin;border-radius:9cqmin;display:grid;place-items:center;font-size:3.6cqmin;transition:background-color .25s,scale var(--sd) var(--spring)}
 .wseg button.on{background:#ffffff26}
 .wseg button:active{scale:.9;transition:scale .12s ease-out}
 .wseg .wi{height:1.32em}
 .wseg [data-m=p] .wi{height:1.06em}
 .wseg [data-m=w] .wi{height:.99em}
-.whours{display:flex;margin-top:2.45cqw;padding:0 .9cqw;overflow:hidden;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+.whours{display:flex;margin-top:2.45cqmin;padding:0 .9cqmin;overflow:hidden;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
 .whours::-webkit-scrollbar{display:none}
-.whours>div{flex:0 0 14cqw;display:flex;flex-direction:column;align-items:center}
-.whours b{font-size:3.2cqw;font-weight:600;line-height:1;white-space:nowrap}
+.whours>div{flex:0 0 14cqmin;display:flex;flex-direction:column;align-items:center}
+.whours b{font-size:3.2cqmin;font-weight:600;line-height:1;white-space:nowrap}
 .whours small{font-size:.76em}
-.whours .wnone{margin:9cqw auto;font-size:3.6cqw;opacity:.6;white-space:nowrap}
-.whours .wi{height:7.1cqw;margin-top:5.5cqw}
+.whours .wnone{margin:9cqmin auto;font-size:3.6cqmin;opacity:.6;white-space:nowrap}
+.whours .wi{height:7.1cqmin;margin-top:5.5cqmin}
 .whours .s{fill:#ffcc00;stroke:#ffcc00}
 .whours .s path{stroke-width:1.2}
-.whours span{margin-top:0;font-size:3.3cqw;font-weight:500;line-height:1}
+.whours span{margin-top:0;font-size:3.3cqmin;font-weight:500;line-height:1}
 .f-weather footer svg{width:9.3cqmin;height:7cqmin;margin-bottom:2.9cqmin;fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 </style>`);

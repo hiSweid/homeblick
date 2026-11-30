@@ -9,7 +9,7 @@ const loadLib = () => lib ??= (async () => {
   const m = await import(VENDOR + 'maplibre-gl.js');
   m.setWorkerUrl(VENDOR + 'maplibre-gl-worker.js');
   // Beschriftung begrenzen (lange Namen laufen sonst aus dem Bild); Personen am selben Ort (.sh) nur so breit wie der Markerabstand (20 % Breite), sonst überlappen sie sich
-  document.head.insertAdjacentHTML('beforeend', '<style>.pm .lb{max-width:60cqw}.pm.sh .lb{max-width:19cqw}.pm .lb b,.pm .lb span{overflow:hidden;text-overflow:ellipsis}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>.pm .lb{max-width:60cqmin}.pm.sh .lb{max-width:19cqmin}.pm .lb b,.pm .lb span{overflow:hidden;text-overflow:ellipsis}</style>');
   return m;
 })();
 const fresh = async conn => {
