@@ -16,6 +16,7 @@ A fluid, glassy wall-display panel for Home Assistant. Configurable faces (grid,
   <img src="https://raw.githubusercontent.com/hiSweid/homeblick/main/docs/img/cards-bottom.webp" alt="Cover art on the music face, and Assist: pull down or say the wake word, ask, and the answer appears on the display" width="900">
 </p>
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
 Homeblick is not in the default catalog, so it is added as a custom repository (this needs a GitHub connection).
@@ -31,6 +32,7 @@ Homeblick is not in the default catalog, so it is added as a custom repository (
 1. HACS → Custom repositories → add `https://github.com/hiSweid/homeblick` (type: Integration).
 2. Install **Homeblick**, restart Home Assistant.
 3. Settings → Devices & services → Add integration → **Homeblick**.
+<!-- ha-marketplace:exclude-end -->
 
 Afterwards a **Homeblick** entry appears in the sidebar. Open it on the display: it reports itself and offers *Set Up Now*. The settings page (*Homeblick Settings*, admins) opens with a welcome and takes you through name, room and template; it jumps into that wizard as soon as the first display shows up. Faces, tiles and backgrounds are edited afterwards in the live editor.
 
